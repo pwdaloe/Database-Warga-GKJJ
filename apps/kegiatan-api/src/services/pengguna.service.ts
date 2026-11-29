@@ -121,7 +121,7 @@ export async function resetPassword(pelaku: PenggunaLogin, id: number, ip: strin
   if (!target) throw new AppError(404, 'Akun tidak ditemukan')
   pastikanBolehKelolaPeran(pelaku, target.peran)
   const password = generatePassword(10)
-  await prisma.pengguna.update({ where: { id }, data: { passwordHash: await bcrypt.hash(password, 10), wajibGantiPassword: true } })
+  await prisma.pengguna.update({ where: { id }, data: { passwordHash: await bcrypt.hash(password, 10), wajibGantiPassword: true, passwordBerubahPada: new Date() } })
   await catatAudit({ penggunaId: pelaku.id, aksi: 'RESET_PASSWORD', entitas: 'pengguna', entitasId: id, ringkasan: target.username, ipAddress: ip })
   return kredensial(target.nama, target.username, target.whatsapp, password)
 }

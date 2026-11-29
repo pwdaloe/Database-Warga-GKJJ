@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { pesanGalat } from '@/lib/api'
 import Link from 'next/link'
-import { useVersi } from '@/hooks/useData'
+import { useDukunganPublik, useVersi } from '@/hooks/useData'
+import { tautanResetPassword } from '@/lib/dukungan'
+import { MessageCircle } from 'lucide-react'
 import { Logo } from '@/components/Logo'
-import { Bidang, Input, Kartu, Pemberitahuan, Tombol } from '@/components/ui'
+import { Bidang, Input, InputPassword, Kartu, Pemberitahuan, Tombol } from '@/components/ui'
 
 export default function HalamanLogin() {
   const { login } = useAuth()
@@ -17,6 +19,8 @@ export default function HalamanLogin() {
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const versi = useVersi()
+  const dukungan = useDukunganPublik()
+  const tautanReset = tautanResetPassword(dukungan.data, username)
 
   async function kirim(e: React.FormEvent) {
     e.preventDefault()
@@ -46,13 +50,22 @@ export default function HalamanLogin() {
               <Input autoComplete="username" autoCapitalize="none" value={username} onChange={(e) => setUsername(e.target.value)} required />
             </Bidang>
             <Bidang label="Password" wajib>
-              <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <InputPassword autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </Bidang>
             {galat && <Pemberitahuan nada="merah">{galat}</Pemberitahuan>}
             <Tombol type="submit" sibuk={sibuk} className="w-full">Masuk</Tombol>
           </form>
         </Kartu>
-        <p className="mt-4 text-center text-xs text-marine-100">Lupa password atau belum punya akun? Hubungi sekretariat gereja.</p>
+        <p className="mt-4 text-center text-xs text-marine-100">
+          {tautanReset ? (
+            <a href={tautanReset} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center gap-1.5 underline underline-offset-2">
+              <MessageCircle size={14} /> Lupa password? Minta reset lewat WhatsApp
+            </a>
+          ) : (
+            'Lupa password? Hubungi sekretariat gereja.'
+          )}
+        </p>
+        <p className="text-center text-xs text-marine-100/80">Belum punya akun? Hubungi sekretariat gereja.</p>
         <p className="mt-2 text-center text-xs text-marine-100">
           <Link href="/panduan" className="inline-flex min-h-[44px] items-center underline underline-offset-2">Panduan cara mengisi formulir</Link>
         </p>

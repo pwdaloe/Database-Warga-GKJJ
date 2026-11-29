@@ -184,6 +184,7 @@ export const PANDUAN_PERAN: readonly PanduanPeran[] = [
       'Master: tahun anggaran (tahap siklus, tanggal, proyeksi Kas Jemaat), struktur dan pagu bidang dan pos, acuan visi-misi, satuan, kategori biaya, dan bantuan WhatsApp.',
       'Akun: buat akun, reset password, dan kirim akses lewat tombol WhatsApp (pada akun yang belum ganti password, tombol ini mereset password).',
       'Ubah akun (ikon pensil): mengubah nama, username, dan nomor WhatsApp. Setelah username diganti, pengguna masuk dengan username baru; beri tahu yang bersangkutan.',
+      'Reset password (ikon kunci) membuat password sementara baru dan langsung mengeluarkan pengguna dari sesi yang sedang aktif. Permintaan reset biasanya datang lewat tombol WhatsApp di halaman masuk.',
       'Hapus akun (ikon tempat sampah): akun tidak tampil lagi dan tidak bisa masuk, tetapi datanya tetap tersimpan di database untuk jejak audit. Username dan posisi pengurusnya bisa dipakai akun baru. Untuk sementara saja, pakai Nonaktifkan, yang bisa diaktifkan kembali. Akun sendiri tidak dapat dihapus.',
       'Memindahkan tahap ke Pra-muker membuat potret Usulan UPK secara otomatis dan tidak dapat diulang. Pindahkan hanya saat jendela UPK benar-benar ditutup.',
       'Anda dapat mengisi dan mengubah kegiatan atas nama unit mana pun, termasuk saat muker.',
@@ -224,12 +225,15 @@ export const TANYA_JAWAB: readonly Tanya[] = [
   { tanya: 'Total sumber dana tidak sama dengan total anggaran.', jawab: 'Pada bagian Sumber dana, bagi seluruh anggaran ke empat sumber. Tombol "Isi sisa kebutuhan ke alokasi gereja" menutup selisih ke Dana Gereja; pastikan itu memang yang dimaksud.' },
   { tanya: 'Kegiatan saya sudah diajukan, tetapi ingin diubah.', jawab: 'Selama pengajuan dibuka, tekan Tarik kembali ke draft, ubah, lalu ajukan lagi. Setelah ditutup atau memasuki pra-muker, hubungi sekretariat atau ketua bidang.' },
   { tanya: 'Kegiatan saya tidak memakai dana Gereja. Perlu dicatat?', jawab: 'Ya. Catat dengan sumber Swadaya, Penggalangan, atau Donasi agar seluruh kegiatan tercatat.' },
-  { tanya: 'Lupa password atau akun belum bisa masuk.', jawab: 'Hubungi sekretariat lewat tombol Kirim masukan atau ikon WhatsApp; password sementara baru akan dikirim.' },
+  { tanya: 'Lupa password atau akun belum bisa masuk.', jawab: 'Di halaman masuk, tekan "Lupa password? Minta reset lewat WhatsApp" (isi username lebih dulu agar tercantum di pesan). Sekretariat akan mengirim password sementara baru, dan Anda diminta menggantinya saat masuk. Password lama tidak berlaku lagi.' },
   { tanya: 'Pengurus berganti. Bagaimana mengurus akunnya?', jawab: 'Admin atau sekretariat membuka Akun pengguna, menghapus akun lama (ikon tempat sampah), lalu membuat akun baru pada posisi yang sama. Bila hanya nama atau username yang berubah, cukup ubah lewat ikon pensil.' },
   { tanya: 'Tombol Kegiatan baru tidak muncul.', jawab: 'Pembuatan kegiatan hanya tersedia saat pengajuan dibuka dan untuk unit Anda. Periksa tahap yang tampil di spanduk atas aplikasi.' },
 ]
 
 export const PESAN_MASUKAN_PANDUAN = 'Halo, saya {nama} ({unit}). Masukan untuk Panduan aplikasi Kegiatan GKJ Jakarta: '
+export const PESAN_RESET_PASSWORD = 'Halo, saya lupa password aplikasi Kegiatan GKJ Jakarta. Mohon dibuatkan password sementara baru. Username saya: {username}'
+export const PESAN_RESET_PASSWORD_TANPA_USERNAME = 'Halo, saya lupa password aplikasi Kegiatan GKJ Jakarta dan tidak ingat username saya. Mohon bantuannya. Nama saya: '
+
 export const PESAN_MASUKAN_PANDUAN_ANONIM = 'Halo, saya ingin memberi masukan untuk Panduan aplikasi Kegiatan GKJ Jakarta: '
 
 /** Menu Panduan yang dibuka pengguna login dimulai dari tab perannya; peran tak dikenal jatuh ke indeks 0. */

@@ -31,6 +31,6 @@ authRouter.get('/me', authenticate, async (req, res) => {
 
 authRouter.post('/ganti-password', authenticate, async (req, res) => {
   const { passwordLama, passwordBaru } = z.object({ passwordLama: z.string().min(1).max(200), passwordBaru: z.string().min(1).max(200) }).parse(req.body)
-  await auth.gantiPassword(pelaku(req).id, passwordLama, passwordBaru, ip(req))
-  ok(res, { berhasil: true })
+  const { token } = await auth.gantiPassword(pelaku(req).id, passwordLama, passwordBaru, ip(req))
+  ok(res, { berhasil: true, token })
 })

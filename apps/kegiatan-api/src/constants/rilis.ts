@@ -15,6 +15,17 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.7.0',
+    tanggal: '2026-11-29',
+    judul: 'Login lebih mudah dan lebih aman',
+    perubahan: [
+      { jenis: 'BARU', teks: 'Ikon mata pada kolom password di halaman masuk dan halaman ganti password, untuk melihat password sebelum dikirim.' },
+      { jenis: 'BARU', teks: 'Tombol "Lupa password? Minta reset lewat WhatsApp" di halaman masuk; pesan ke sekretariat sudah memuat username yang diketik.' },
+      { jenis: 'PEMBARUAN', teks: 'Password baru ditolak bila memuat username, berupa kata umum (mis. "password", "gkjjakarta"), atau pola yang mudah ditebak.' },
+      { jenis: 'PEMBARUAN', teks: 'Saat password diganti atau direset admin, sesi lama langsung berakhir. Sesi pada perangkat yang sedang dipakai mengganti password tetap berjalan.' },
+    ],
+  },
+  {
     versi: '0.6.1',
     tanggal: '2026-11-29',
     judul: 'Panduan hapus akun dan ubah username',

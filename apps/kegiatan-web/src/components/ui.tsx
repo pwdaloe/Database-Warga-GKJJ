@@ -1,5 +1,6 @@
 import clsx from 'clsx'
-import { Loader2 } from 'lucide-react'
+import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import { useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 export function Kartu({ judul, aksi, children, className }: { judul?: ReactNode; aksi?: ReactNode; children: ReactNode; className?: string }) {
@@ -54,6 +55,25 @@ export function Bidang({ label, petunjuk, galat, wajib, children, className }: {
 }
 
 export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={clsx(kontrol, p.className)} />
+/** Input password dengan tombol mata untuk melihat isinya. Kembali tersembunyi saat komponen dilepas (mis. berpindah halaman). */
+export function InputPassword(p: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const [tampil, setTampil] = useState(false)
+  return (
+    <div className="relative">
+      <input {...p} type={tampil ? 'text' : 'password'} className={clsx(kontrol, 'pr-12', p.className)} />
+      <button
+        type="button"
+        onClick={() => setTampil((v) => !v)}
+        aria-label={tampil ? 'Sembunyikan password' : 'Tampilkan password'}
+        aria-pressed={tampil}
+        title={tampil ? 'Sembunyikan password' : 'Tampilkan password'}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-gray-500 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-marine-500/40"
+      >
+        {tampil ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
+    </div>
+  )
+}
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={clsx(kontrol, p.className)} />
 export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea rows={3} {...p} className={clsx(kontrol, 'resize-y', p.className)} />
 

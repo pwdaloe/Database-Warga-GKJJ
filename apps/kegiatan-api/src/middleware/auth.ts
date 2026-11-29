@@ -34,19 +34,25 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
   if (!header?.startsWith('Bearer ')) throw new AppError(401, 'Token autentikasi diperlukan')
 
   let sub: number
+  let terbit: number | undefined
   try {
-    const payload = jwt.verify(header.slice(7), rahasiaJwt()) as { sub?: unknown }
+    const payload = jwt.verify(header.slice(7), rahasiaJwt()) as { sub?: unknown; iat?: unknown }
     if (typeof payload.sub !== 'number') throw new Error('sub tidak valid')
     sub = payload.sub
+    terbit = typeof payload.iat === 'number' ? payload.iat : undefined
   } catch {
     throw new AppError(401, 'Token tidak valid atau sudah kedaluwarsa')
   }
 
   const p = await prisma.pengguna.findUnique({
     where: { id: sub },
-    select: { id: true, username: true, nama: true, peran: true, unitId: true, bidangId: true, aktif: true, dihapusPada: true, wajibGantiPassword: true },
+    select: { id: true, username: true, nama: true, peran: true, unitId: true, bidangId: true, aktif: true, dihapusPada: true, passwordBerubahPada: true, wajibGantiPassword: true },
   })
   if (!p || !p.aktif || p.dihapusPada) throw new AppError(401, 'Akun tidak ditemukan atau dinonaktifkan')
+  // Token yang terbit sebelum password terakhir diganti/direset dicabut (iat dalam detik; sama-detik masih dianggap sah).
+  if (p.passwordBerubahPada && terbit !== undefined && terbit < Math.floor(p.passwordBerubahPada.getTime() / 1000)) {
+    throw new AppError(401, 'Sesi berakhir karena password diubah. Silakan masuk kembali.')
+  }
 
   req.user = {
     id: p.id,

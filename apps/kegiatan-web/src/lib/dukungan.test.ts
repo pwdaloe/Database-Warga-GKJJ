@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isiPesan, tautanDukungan } from './dukungan'
+import { isiPesan, tautanDukungan, tautanResetPassword } from './dukungan'
 
 const ctx = { nama: 'Budi Santoso', unit: 'Komisi Pemuda' }
 const aktif = { aktif: true, nomor: '6281234567890', pesan: 'Halo, saya {nama} ({unit}). Butuh bantuan.' }
@@ -36,5 +36,19 @@ describe('tautanDukungan', () => {
   it('null bila pengaturan belum ada', () => {
     expect(tautanDukungan(undefined, ctx)).toBeNull()
     expect(tautanDukungan(null, ctx)).toBeNull()
+  })
+})
+
+describe('tautanResetPassword', () => {
+  it('username ikut di pesan dan di-encode', () => {
+    const t = tautanResetPassword(aktif, 'ketua.koman')!
+    expect(t.startsWith('https://wa.me/6281234567890?text=')).toBe(true)
+    expect(decodeURIComponent(t.split('?text=')[1]!)).toContain('Username saya: ketua.koman')
+  })
+  it('username kosong → pesan tanpa username; nonaktif atau nomor tidak valid → null', () => {
+    expect(decodeURIComponent(tautanResetPassword(aktif, '  ')!.split('?text=')[1]!)).toContain('tidak ingat username')
+    expect(tautanResetPassword({ ...aktif, aktif: false }, 'a')).toBeNull()
+    expect(tautanResetPassword({ ...aktif, nomor: '0812' }, 'a')).toBeNull()
+    expect(tautanResetPassword(null, 'a')).toBeNull()
   })
 })

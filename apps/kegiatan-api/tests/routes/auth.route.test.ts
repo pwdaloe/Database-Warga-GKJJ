@@ -25,7 +25,7 @@ const baris = (ubah: Record<string, unknown> = {}) => ({
 /** findUnique: pencarian untuk authenticate → pengguna; pencarian hash (select passwordHash) → hash. */
 function siapkanPengguna(user: ReturnType<typeof pengguna>) {
   prisma.pengguna.findUnique.mockImplementation(async (args: { select?: { passwordHash?: boolean } }) =>
-    args.select?.passwordHash ? { passwordHash: hash } : user,
+    args.select?.passwordHash ? { passwordHash: hash, username: 'bu.ketua' } : user,
   )
   return { Authorization: `Bearer ${tokenUntuk(user.id)}` }
 }
@@ -130,7 +130,7 @@ describe('password sementara', () => {
     expect(prisma.pengguna.update).not.toHaveBeenCalled()
   })
 
-  it.each([['terlalu pendek', 'pendek'], ['sama dengan yang lama', 'PasswordBenar123']])('ganti password: %s → 400', async (_n, baru) => {
+  it.each([['terlalu pendek', 'pendek'], ['sama dengan yang lama', 'PasswordBenar123'], ['memuat username', 'xx-Bu.Ketua-99'], ['kata umum', 'Password12345'], ['hanya angka berurutan', '1234567890'], ['satu karakter berulang', 'aaaaaaaaaaaa']])('ganti password: %s → 400', async (_n, baru) => {
     const h = siapkanPengguna(pengguna('PENGURUS_UPK'))
     const res = await request(app).post('/api/auth/ganti-password').set(h).send({ passwordLama: 'PasswordBenar123', passwordBaru: baru })
     expect(res.status).toBe(400)
@@ -144,8 +144,31 @@ describe('password sementara', () => {
     expect(res.status).toBe(200)
     const data = prisma.pengguna.update.mock.calls[0]![0].data
     expect(data.wajibGantiPassword).toBe(false)
+    expect(data.passwordBerubahPada).toBeInstanceOf(Date)
+    expect(jwt.verify(res.body.data.token, RAHASIA)).toMatchObject({ sub: 1 })
     expect(data.passwordHash).not.toBe('PasswordBaru456')
     expect(await bcrypt.compare('PasswordBaru456', data.passwordHash)).toBe(true)
     expect(JSON.stringify(prisma.logAudit.create.mock.calls)).not.toContain('PasswordBaru456')
+  })
+})
+
+describe('pencabutan token setelah password berubah', () => {
+  const dengan = (passwordBerubahPada: Date | null) => ({ ...pengguna('PENGURUS_UPK'), passwordBerubahPada })
+
+  it('token terbit sebelum password diganti → 401; token terbit sesudahnya → lolos', async () => {
+    const lama = jwt.sign({ sub: 1, iat: Math.floor(Date.now() / 1000) - 3600 }, RAHASIA)
+    prisma.pengguna.findUnique.mockResolvedValue(dengan(new Date()))
+    const ditolak = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${lama}`)
+    expect(ditolak.status).toBe(401)
+
+    const baru = jwt.sign({ sub: 1 }, RAHASIA)
+    prisma.pengguna.findUnique.mockResolvedValue({ ...baris(), passwordBerubahPada: new Date() })
+    expect((await request(app).get('/api/auth/me').set('Authorization', `Bearer ${baru}`)).status).toBe(200)
+  })
+
+  it('akun yang belum pernah ganti password tidak terpengaruh', async () => {
+    const t = jwt.sign({ sub: 1, iat: Math.floor(Date.now() / 1000) - 3600 }, RAHASIA)
+    prisma.pengguna.findUnique.mockResolvedValue({ ...baris(), passwordBerubahPada: null })
+    expect((await request(app).get('/api/auth/me').set('Authorization', `Bearer ${t}`)).status).toBe(200)
   })
 })

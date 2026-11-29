@@ -245,6 +245,8 @@ model Pengguna {
   isContoh           Boolean       @default(false) @map("is_contoh")
   /// Soft delete: terisi = akun dihapus (tidak ditampilkan, tidak bisa masuk); baris tetap ada demi jejak audit.
   dihapusPada        DateTime?     @map("dihapus_pada")
+  /// Token yang terbit sebelum waktu ini dicabut (diisi saat password diganti atau direset).
+  passwordBerubahPada DateTime?    @map("password_berubah_pada")
   createdAt          DateTime      @default(now()) @map("created_at")
   updatedAt          DateTime      @updatedAt @map("updated_at")
 
