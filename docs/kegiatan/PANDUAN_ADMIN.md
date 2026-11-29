@@ -21,7 +21,10 @@ Tanggal rencana buka/tutup, pra-muker, dan muker hanya informasi; **yang menentu
 
 ## Akun
 - Buat akun dari menu **Akun**; password sementara tampil **sekali** dengan tombol kirim WhatsApp. Pengguna wajib menggantinya saat masuk pertama.
-- **Reset** membuat password sementara baru. **Nonaktifkan** mencabut akses seketika.
+- **Ubah** (ikon pensil): nama, username, dan nomor WhatsApp. Setelah username diganti, pengguna masuk dengan username baru.
+- **Reset** (ikon kunci) membuat password sementara baru dan langsung mengakhiri sesi pengguna yang sedang aktif. Permintaan reset bisa datang lewat tautan "Lupa password? Minta reset lewat WhatsApp" di halaman masuk (ke nomor Master > Dukungan; pesan memuat username).
+- **Nonaktifkan** mencabut akses seketika dan dapat diaktifkan kembali. **Hapus** (ikon tempat sampah) menyembunyikan akun secara permanen dari daftar (data tetap di database untuk audit); username dan posisi pengurusnya bisa dipakai akun baru. Akun sendiri tidak dapat dihapus.
+- Password baru ditolak bila memuat username atau berupa kata umum; minimal 10 karakter.
 - Akun Admin/Sekretariat hanya dapat dikelola oleh Admin.
 
 ## Data contoh

@@ -3,6 +3,84 @@
 
 ---
 
+## [2026-11-29] — Retrospektif Kegiatan v0.4.0 – v0.8.0 (27 Okt – 29 Nov 2026)
+
+**Project**: Database Warga GKJJ
+**Scope**: aplikasi Kegiatan (RKA 2027) dari K4 sampai v0.8.0: pagu bidang dan siklus (v0.4.0–0.4.1), kirim akses WhatsApp (v0.5.0), menu Panduan (v0.5.1–0.5.2), hapus akun soft delete dan ubah username (v0.6.0–0.6.1), `npm audit fix`, login (ikon mata, minta reset via WhatsApp, aturan password, pencabutan sesi; v0.7.0), keselarasan visi-misi RAB dibagi rata (v0.8.0)
+**Reviewed**: Minggu, 29 November 2026 (sehari sebelum muker 30 Nov)
+**Reviewed by**: Claude Code Retro Agent
+
+### 📊 Ringkasan Kuantitatif
+
+| Metric | Nilai |
+|--------|-------|
+| Rilis Kegiatan sejak retro lalu | 8 versi (0.4.0 … 0.8.0), 5 dideploy pada sesi 28–29 Nov |
+| Commit sejak retro lalu (27 Okt) | 13; fix/revert: 0 (satu `chore` audit dependensi) |
+| Pertumbuhan tes Kegiatan | API 188 → 346; web 27 → 72 |
+| Deploy ke produksi (sesi ini) | 5 (v0.6.0, 0.6.1, 0.7.0, 0.8.0 + audit), semua `db push` aditif, backup otomatis, tanpa insiden |
+| Perubahan skema | 2 kolom nullable (`dihapus_pada`, `password_berubah_pada`) |
+| Temuan audit dependensi produksi | 22 → 12 → 8 (sisa butuh `--force`) |
+| Recurring blockers terbuka | 4 (CHANGELOG/learning_log tertinggal, dependensi, tes sinkron daftar peran, berkas belum di-commit) |
+| Skill gap terdeteksi | 4 |
+
+### 🔁 Pola Blocker Sistemik
+
+#### Dokumen pelacak tertinggal dari kode (CHANGELOG, learning_log, README, LANJUTAN) — **3x**, MED → **HIGH (eskalasi)**
+- Pernah terjadi: Juli (Sprint 7), 7 Okt, 27 Okt (learning_log 20 hari), dan sekarang. CHANGELOG.md terakhir memuat Kegiatan v0.4.0 (10 Nov); v0.4.1 sampai v0.8.0 tidak ada. `learning_log.json` terakhir 27 Okt (33 hari). README dan LANJUTAN menyebut v0.5.0 padahal produksi v0.8.0 (lima rilis tertinggal; baru disusul 29 Nov).
+- **Root cause**: aturan CLAUDE.md hanya mewajibkan `rilis.ts` dan versi (dijaga tes); tidak ada tes atau langkah skill yang memaksa README, LANJUTAN, CHANGELOG, dan learning_log ikut. Pekerjaan Kegiatan berjalan di luar `/sprint` (tanpa `sprints/.current_sprint` untuk K2+), sehingga `/pm` tidak terpicu.
+- **Eskalasi (aturan ≥3x)**: jadi task nyata, bukan rekomendasi: (1) jalankan `/pm` untuk backfill CHANGELOG Kegiatan v0.4.1–v0.8.0; (2) tambah "daftar periksa rilis Kegiatan" di skill (lihat tabel). CHANGELOG sengaja tidak diedit manual dalam sesi ini (dikelola `/pm`).
+
+#### Kerentanan dependensi menumpuk — **2x**, MED, terbuka
+- 5 Okt dan sekarang. `npm audit fix` aman menurunkan 12 → 8 temuan produksi. Sisanya (effect via prisma 7, uuid via exceljs, zod mayor, postcss) hanya ditawari `--force` yang menurunkan prisma/exceljs atau menaikkan mayor: tidak layak di aplikasi live.
+- **Saran**: jadwalkan satu jendela pasca-muker untuk Next/Prisma/zod dengan tes sendiri, bukan `audit fix --force`.
+
+#### Peran baru tanpa tes — 1x HIGH → sebagian **RESOLVED**
+- Tes akses 3 peran, tes route bidang, dan tes dashboard per peran kini ada (API 346 tes). **Tersisa**: tes sinkron daftar peran lihat-semua antara `akses.ts` (API) dan `tipe.ts` (web) belum ada; duplikasi masih berpotensi menyimpang.
+
+### 🐛 Pola Git dan Proses
+
+- **Tidak ada commit fix/revert** sejak retro lalu (sebelumnya 17%). Perbedaan nyata: tiap fitur punya tes baru di commit yang sama, dan analisis mendahului kode (soft delete ditelusuri ke semua jalur baca sebelum diubah).
+- **Gesekan tes**: mengganti `findUnique` ke `findFirst` pada service membuat 8 tes gagal bukan karena perilaku salah, tetapi karena mock terikat pada nama metode Prisma. Diperbaiki dengan menyesuaikan mock; risiko berulang pada setiap perubahan cara baca data.
+- **Gesekan alat**: `npm audit fix` berjalan >5 menit (akhirnya selesai di percobaan kedua dengan log); Monitor dengan `pgrep -f "npm audit fix"` tidak pernah selesai karena mencocokkan dirinya sendiri; `npm audit fix` mengembalikan exit 1 saat masih ada sisa temuan (normal, bukan galat).
+- **File sering berubah**: `rilis.ts` dan dua `package.json` (tiap rilis, diharapkan), `LANJUTAN.md`, `panduan.ts`, `tipe.ts`.
+
+### 🕳️ Gap Skill Coverage
+
+- **Alur rilis Kegiatan**: tidak ada skill/daftar periksa yang menyatukan: `rilis.ts` + versi + tes → README → LANJUTAN → PANDUAN_ADMIN/`panduan.ts` → CHANGELOG → learning_log → perintah deploy. Tiap langkah diingat manual.
+- **Perubahan model data (soft delete, kolom baru)**: `qa.md`/`review.md` tidak meminta penelusuran semua pembaca model (login, middleware auth, daftar, relasi unik) dan tes yang tidak terikat nama metode Prisma.
+- **Perubahan autentikasi**: `security.md` tidak punya daftar periksa login (kunci per akun, CSP, penyimpanan token, pencabutan sesi saat password berubah, aturan password).
+- **Perintah panjang di latar belakang**: tidak ada panduan pola aman (log ke file, tunggu notifikasi tugas, jangan `pgrep -f` pola yang memuat dirinya sendiri).
+
+### ✅ Yang Berjalan Baik
+
+- Analisis sebelum kode pada setiap fitur; keputusan produk (RAB dibagi rata, nomor WhatsApp reset) diminta sebelum dikerjakan, perubahan arti angka dikomunikasikan.
+- Setiap rilis: tes baru, versi dan `rilis.ts` ikut, build API dan web dijalankan sebelum commit, panduan pengguna diperbarui bersamaan.
+- Deploy hanya lewat skrip dengan backup `pg_dump` dan `db push` aditif; verifikasi produksi oleh pengguna sesudah tiap deploy; deploy tidak memaksa `--accept-data-loss` atau `audit fix --force`.
+- Soft delete dirancang agar username dan posisi pengurus bebas dipakai ulang, plus audit `HAPUS_AKUN`; pencabutan sesi memakai `iat` vs `passwordBerubahPada` sehingga sesi yang sedang mengganti password tetap hidup.
+- Jejak audit tidak pernah memuat password.
+
+### 🔧 Kandidat Perbaikan Skill
+
+| Prioritas | Skill File | Masalah | Saran Perbaikan | Status |
+|-----------|-----------|---------|-----------------|--------|
+| HIGH | release.md (atau sprint.md) | Rilis Kegiatan tidak memperbarui README/LANJUTAN/CHANGELOG/learning_log; tertinggal 5 rilis | Tambah daftar periksa rilis Kegiatan: rilis.ts, versi, tes, README (baris tabel + bagian), LANJUTAN, panduan, `/pm` untuk CHANGELOG, learning_log, perintah deploy | ⬜ pending |
+| MED | qa.md / review.md | Perubahan model data (soft delete, kolom baru) tidak memicu telusur semua pembaca model; tes terikat nama metode Prisma | Wajibkan `grep` semua `prisma.<model>.` sebelum soft delete; tes perilaku, bukan nama metode | ⬜ pending |
+| MED | security.md | Tidak ada daftar periksa autentikasi | Tambah: penguncian per akun, CSP, penyimpanan token, pencabutan sesi, aturan password, pesan galat seragam | ⬜ pending |
+| MED | sprint.md / devops.md | Perintah panjang di latar belakang dan Monitor `pgrep` yang memuat dirinya | Panduan: log ke file, tunggu notifikasi tugas, `pgrep -f` dengan trik `[x]`; exit 1 `npm audit fix` normal; tolak `--force` di produksi | ⬜ pending |
+| LOW | pm.md | Versi Kegiatan tidak dilaporkan | Baca versi tertinggi di `rilis.ts` dan bandingkan dengan `.deploy/kegiatan-version` | ⬜ pending |
+| LOW | repo | `AGENTS.md`, `.claude/skills/`, `docs/ANALISA_AGENDA_JEMAAT.md` belum di-commit >6 minggu | Putuskan: commit atau `.gitignore` | ⬜ pending |
+
+### 💡 Rekomendasi untuk Siklus Berikutnya
+
+1. **Task nyata (eskalasi)**: jalankan `/pm` untuk backfill CHANGELOG Kegiatan v0.4.1–v0.8.0, lalu tambah daftar periksa rilis Kegiatan agar README, LANJUTAN, dan CHANGELOG tidak tertinggal lagi.
+2. Setelah muker 30 Nov: jendela dependensi terjadwal (Next, Prisma, zod) dengan tes sendiri; jangan `--force` langsung di produksi.
+3. Rilis keamanan berikutnya: penguncian login per akun (butuh dua kolom nullable) dan Content-Security-Policy di `next.config`.
+4. Tambah tes sinkron daftar peran lihat-semua API vs web.
+5. Pantau baris "Tanpa acuan" di dashboard keselarasan; lengkapi kegiatan yang belum memilih acuan sebelum penetapan.
+6. Putuskan nasib berkas yang belum di-commit; pasang tracker sprint untuk K5 bila K5 dikerjakan.
+
+---
+
 ## [2026-10-27] — Retrospektif Sprint 12, 13, K1 (+ pemasangan Kegiatan di produksi)
 
 **Project**: Database Warga GKJJ

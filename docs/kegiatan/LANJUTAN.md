@@ -1,6 +1,10 @@
 # Titik lanjut: aplikasi Kegiatan (RKA 2027)
 
-*Diperbarui 14 Nov 2026 (malam). Baca ini dulu saat melanjutkan pekerjaan.*
+*Diperbarui 29 Nov 2026. Baca ini dulu saat melanjutkan pekerjaan.*
+
+## Update 29 Nov 2026 (sehari sebelum muker)
+Produksi sekarang **v0.8.0 / `5106c76`**, semua rilis di bawah sudah dideploy dan diverifikasi Daru. Rilis sejak v0.5.0: v0.5.1–0.5.2 menu Panduan dan istilah aktivitas; **v0.6.0** hapus akun (soft delete, kolom `dihapus_pada`) dan ubah nama/username; **v0.6.1** panduan admin; **v0.7.0** ikon mata, tombol minta reset via WhatsApp di halaman masuk, aturan password baru, pencabutan sesi saat password berubah (kolom `password_berubah_pada`); **v0.8.0** kartu keselarasan visi-misi dengan RAB dibagi rata (total 100%). Juga `chore` `npm audit fix` tanpa `--force` (`03cce4a`). Dua kolom baru dipasang lewat `db push` biasa (nullable). Sisa audit produksi: effect (via prisma 7), uuid (via exceljs), zod (mayor), postcss; semuanya butuh `--force` yang menurunkan versi atau naik mayor, jadi ditunda.
+**Belum dikerjakan (kandidat rilis berikut):** penguncian login per akun (butuh kolom `gagalLogin`/`terkunciSampai`), Content-Security-Policy di `next.config`, token JWT di `localStorage` (cookie httpOnly = perubahan besar). Di dashboard, pantau baris "Tanpa acuan": kegiatan diajukan yang belum memilih acuan perlu dilengkapi.
 
 ## Update 16 Nov 2026
 Terverifikasi di produksi oleh Daru: tombol Nomor, tombol WhatsApp, tampilan HP 390 px. Akses sudah dikirim ke pengurus UPK. Pagu bidang resmi 2027 sudah diisi sebagian (level bidang saja); daftar pengurus per UPK diisi sambil jalan. **K5 dimulai**: rencana di `RENCANA_K5.md` (K5a rumusan+revisi, K5b realokasi, K5d kunci dan tetapkan, K5c kolaborasi), menunggu 5 keputusan di bagian 5 dokumen itu. **Sebelum K5 dikerjakan**: menu **Panduan** (v0.5.1, publik di `/panduan`, belum dideploy) dibuat untuk mengumpulkan masukan alur formulir yang berjalan sekarang; keputusan K5 menunggu masukan itu. Teks panduan di `apps/kegiatan-web/src/lib/panduan.ts`; endpoint publik `GET /api/versi/dukungan`.

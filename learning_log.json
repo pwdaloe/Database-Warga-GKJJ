@@ -1,6 +1,6 @@
 {
   "project": "Database Warga GKJJ",
-  "last_updated": "2026-10-27",
+  "last_updated": "2026-11-29",
   "note": "Retro 2026-10-03 (pasca Sprint 7, di luar alur /sprint): 4 fix/feat import & logs (2026-07-10) ditemukan lewat uji data nyata meski coverage import.ts 91%; relokasi folder ~/Documents -> ~/Projects + bentrok port Redis 6379; DB lokal kosong setelah relokasi (pulih via restore dump). sprints/.current_sprint = 8, belum ada sprint_08.md.",
   "sprints": [
     {
@@ -176,6 +176,19 @@
       "tasks_done": null,
       "completion_pct": 100,
       "note": "Aplikasi baru apps/kegiatan-*; dipasang di VPS 27 Okt (58efda4). Pasca-K1 hari yang sama: Struktur & anggaran, peran pengawas (tanpa tes baru), perbaikan skrip deploy ffc5bd5. Backfill retro 2026-10-27."
+    },
+    {
+      "number": "K4–v0.8.0",
+      "name": "Kegiatan: pagu bidang & siklus, WhatsApp, Panduan, hapus akun, login, keselarasan visi-misi",
+      "commit": "5106c76",
+      "status": "done",
+      "blockers_count": 3,
+      "high_severity_blockers": 1,
+      "fix_commits": 0,
+      "tasks_total": null,
+      "tasks_done": null,
+      "completion_pct": 100,
+      "note": "v0.4.0 (3289e73) sampai v0.8.0 (5106c76), produksi 29 Nov. Tes API 188→346, web 27→72. Tanpa commit fix/revert. Backfill retro 2026-11-29."
     }
   ],
   "recurring_blockers": [
@@ -291,21 +304,24 @@
     },
     {
       "item": "Pekerjaan di luar alur /sprint tanpa entry CHANGELOG (15 commit batch ini; 4 commit pada retro sebelumnya)",
-      "occurrences": 2,
-      "severity": "MED",
+      "occurrences": 3,
+      "severity": "HIGH",
       "first_seen": "Pasca Sprint 7 (2026-07-10)",
-      "last_seen": "2026-10-07 (2 commit maintenance, entry CHANGELOG ditulis di commit yang sama)",
-      "resolved": true,
-      "note": "Naik ke eskalasi bila terjadi lagi (>=3x)."
+      "last_seen": "2026-11-29",
+      "resolved": false,
+      "note": "Naik ke eskalasi bila terjadi lagi (>=3x).",
+      "root_cause": "Aturan CLAUDE.md hanya menjaga rilis.ts/versi; README, LANJUTAN, CHANGELOG, learning_log tidak dipaksa ikut. CHANGELOG Kegiatan berhenti di v0.4.0 (10 Nov); README tertinggal 5 rilis.",
+      "action": "ESKALASI (>=3x): task nyata: /pm backfill CHANGELOG Kegiatan v0.4.1-v0.8.0 + daftar periksa rilis Kegiatan di release.md."
     },
     {
       "item": "Kerentanan dependensi menumpuk tanpa audit berkala (31 temuan: 1 critical Next, nodemailer, xlsx tanpa fix)",
-      "occurrences": 1,
+      "occurrences": 2,
       "severity": "MED",
       "first_seen": "Maintenance 2026-10-05",
-      "last_seen": "Maintenance 2026-10-05",
+      "last_seen": "2026-11-29",
       "resolved": false,
-      "note": "Prisma 7 + patch 23 Okt menurunkan temuan production 7 -> 4; sisa butuh Next 16."
+      "note": "Prisma 7 + patch 23 Okt menurunkan temuan production 7 -> 4; sisa butuh Next 16.",
+      "action": "audit fix tanpa --force: 22->12->8 temuan produksi (Kegiatan/monorepo). Sisa effect(prisma 7), uuid(exceljs), zod mayor, postcss butuh --force; jadwalkan pasca-muker."
     },
     {
       "item": "Scoping Penatua tanpa kelompok tidak konsisten: dashboard fail-closed, /warga & /keluarga fail-open; peta dashboard menampilkan koordinat ke semua role (kebijakan PDP menyembunyikan)",
@@ -389,19 +405,21 @@
       "occurrences": 1,
       "severity": "HIGH",
       "first_seen": "2026-10-27",
-      "last_seen": "2026-10-27",
+      "last_seen": "2026-11-29",
       "resolved": false,
       "root_cause": "Verifikasi dilakukan lewat layar di browser; suite lama (188 API, 27 web) tetap hijau karena tidak menyentuh kode baru.",
-      "action": "Task nyata: tambah tes akses 3 peran baru, tes route /master/bidang, dan tes sinkron daftar peran."
+      "action": "Task nyata: tambah tes akses 3 peran baru, tes route /master/bidang, dan tes sinkron daftar peran.",
+      "note": "Tes akses peran dan route bidang kini ada; tersisa tes sinkron daftar peran lihat-semua API vs web."
     },
     {
       "item": "learning_log.json tidak memuat Sprint 12, 13, K1 selama 20 hari (retro harus rekonstruksi dari CHANGELOG)",
-      "occurrences": 1,
-      "severity": "LOW",
+      "occurrences": 2,
+      "severity": "MED",
       "first_seen": "2026-10-27",
-      "last_seen": "2026-10-27",
-      "resolved": true,
-      "resolution": "Backfill hari ini; sprint.md mewajibkan catat ke learning_log saat sprint selesai."
+      "last_seen": "2026-11-29",
+      "resolved": false,
+      "resolution": "Backfill hari ini; sprint.md mewajibkan catat ke learning_log saat sprint selesai.",
+      "action": "Catat sprint/rilis Kegiatan ke learning_log; dicakup daftar periksa rilis Kegiatan."
     },
     {
       "item": "Batas laju login (429) tertrigger oleh uji otomatis yang login berulang di lingkungan lokal",
@@ -411,6 +429,14 @@
       "last_seen": "2026-10-27",
       "resolved": true,
       "resolution": "Restart API lokal; teknik satu konteks per akun dicatat di sprint.md."
+    },
+    {
+      "item": "Berkas AGENTS.md, .claude/skills/, docs/ANALISA_AGENDA_JEMAAT.md belum di-commit lebih dari 6 minggu tanpa keputusan",
+      "occurrences": 1,
+      "severity": "LOW",
+      "first_seen": "2026-11-29",
+      "last_seen": "2026-11-29",
+      "resolved": false
     }
   ],
   "skill_improvement_candidates": [
@@ -697,6 +723,41 @@
       "applied": true,
       "applied_date": "2026-10-27",
       "applied_summary": "Tambah subbagian sebelum Langkah 10"
+    },
+    {
+      "skill": "release.md (atau sprint.md)",
+      "issue": "Rilis Kegiatan tidak memperbarui README/LANJUTAN/CHANGELOG/learning_log; tertinggal 5 rilis",
+      "suggested_fix": "Tambah daftar periksa rilis Kegiatan: rilis.ts, versi, tes, README, LANJUTAN, panduan, /pm untuk CHANGELOG, learning_log, perintah deploy",
+      "priority": "HIGH",
+      "applied": false
+    },
+    {
+      "skill": "qa.md / review.md",
+      "issue": "Perubahan model data (soft delete, kolom baru) tidak memicu telusur semua pembaca model; tes terikat nama metode Prisma (8 tes pecah saat findUnique->findFirst)",
+      "suggested_fix": "Wajibkan grep semua prisma.<model>. sebelum soft delete; tes perilaku, bukan nama metode",
+      "priority": "MED",
+      "applied": false
+    },
+    {
+      "skill": "security.md",
+      "issue": "Tidak ada daftar periksa autentikasi",
+      "suggested_fix": "Tambah: penguncian per akun, CSP, penyimpanan token, pencabutan sesi saat password berubah, aturan password, pesan galat seragam",
+      "priority": "MED",
+      "applied": false
+    },
+    {
+      "skill": "sprint.md / devops.md",
+      "issue": "Perintah panjang di latar belakang; Monitor pgrep -f memuat dirinya sendiri tidak pernah selesai; audit fix exit 1 normal",
+      "suggested_fix": "Panduan: log ke file, tunggu notifikasi tugas, pgrep trik [x], tolak --force di produksi",
+      "priority": "MED",
+      "applied": false
+    },
+    {
+      "skill": "pm.md",
+      "issue": "Versi Kegiatan tidak dilaporkan",
+      "suggested_fix": "Baca versi tertinggi rilis.ts vs .deploy/kegiatan-version",
+      "priority": "LOW",
+      "applied": false
     }
   ],
   "improvement_history": [

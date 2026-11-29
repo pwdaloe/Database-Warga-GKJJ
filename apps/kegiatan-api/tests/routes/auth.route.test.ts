@@ -172,3 +172,18 @@ describe('pencabutan token setelah password berubah', () => {
     expect((await request(app).get('/api/auth/me').set('Authorization', `Bearer ${t}`)).status).toBe(200)
   })
 })
+
+describe('akun yang dihapus (soft delete)', () => {
+  it('login hanya mencari akun aktif yang belum dihapus', async () => {
+    prisma.pengguna.findFirst.mockResolvedValue(null)
+    const res = await request(app).post('/api/auth/login').send({ username: 'ketua.koman', password: 'PasswordBenar123' })
+    expect(res.status).toBe(401)
+    expect(prisma.pengguna.findFirst.mock.calls[0]![0].where).toMatchObject({ aktif: true, dihapusPada: null })
+  })
+
+  it('token yang masih berlaku milik akun terhapus → 401', async () => {
+    const t = jwt.sign({ sub: 1 }, RAHASIA)
+    prisma.pengguna.findUnique.mockResolvedValue({ ...pengguna('PENGURUS_UPK'), dihapusPada: new Date() })
+    expect((await request(app).get('/api/auth/me').set('Authorization', `Bearer ${t}`)).status).toBe(401)
+  })
+})
