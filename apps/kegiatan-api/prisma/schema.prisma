@@ -243,6 +243,8 @@ model Pengguna {
   wajibGantiPassword Boolean       @default(true) @map("wajib_ganti_password")
   lastLogin          DateTime?     @map("last_login")
   isContoh           Boolean       @default(false) @map("is_contoh")
+  /// Soft delete: terisi = akun dihapus (tidak ditampilkan, tidak bisa masuk); baris tetap ada demi jejak audit.
+  dihapusPada        DateTime?     @map("dihapus_pada")
   createdAt          DateTime      @default(now()) @map("created_at")
   updatedAt          DateTime      @updatedAt @map("updated_at")
 

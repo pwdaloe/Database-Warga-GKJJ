@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Copy, KeyRound, MessageCircle, Pencil } from 'lucide-react'
+import { Copy, KeyRound, MessageCircle, Pencil, Trash2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useMaster } from '@/hooks/useData'
 import { type Kredensial, useAkun, useAksiAkun } from '@/hooks/useAdmin'
@@ -33,17 +33,23 @@ function KotakKredensial({ k, nama, onTutup }: { k: Kredensial; nama: string; on
   )
 }
 
-function UbahNomor({ awal, simpan, tutup }: { awal: string; simpan: (nomor: string) => Promise<void>; tutup: () => void }) {
+type MasukanUbah = { username: string; nama: string; whatsapp: string }
+
+function UbahAkun({ awal, simpan, tutup }: { awal: MasukanUbah; simpan: (d: MasukanUbah) => Promise<void>; tutup: () => void }) {
   const [nilai, setNilai] = useState(awal)
   const [sibuk, setSibuk] = useState(false)
   return (
     <form
-      className="mt-2 flex w-full flex-wrap items-end gap-2"
-      onSubmit={async (e) => { e.preventDefault(); setSibuk(true); try { await simpan(nilai.trim()) } finally { setSibuk(false) } }}
+      className="mt-2 grid w-full gap-2 sm:grid-cols-3"
+      onSubmit={async (e) => { e.preventDefault(); setSibuk(true); try { await simpan({ username: nilai.username.trim().toLowerCase(), nama: nilai.nama.trim(), whatsapp: nilai.whatsapp.trim() }) } finally { setSibuk(false) } }}
     >
-      <Bidang label="Nomor WhatsApp" petunjuk="Contoh 0812xxxxxxxx atau +62812xxxxxxxx. Kosongkan untuk menghapus."><Input type="tel" inputMode="tel" value={nilai} onChange={(e) => setNilai(e.target.value)} autoFocus /></Bidang>
-      <Tombol type="submit" sibuk={sibuk}>Simpan</Tombol>
-      <Tombol type="button" varian="hantu" onClick={tutup}>Batal</Tombol>
+      <Bidang label="Nama" wajib><Input value={nilai.nama} onChange={(e) => setNilai({ ...nilai, nama: e.target.value })} required minLength={2} autoFocus /></Bidang>
+      <Bidang label="Username" petunjuk="Huruf kecil, angka, titik. Pengguna masuk dengan username baru." wajib><Input value={nilai.username} onChange={(e) => setNilai({ ...nilai, username: e.target.value })} autoCapitalize="none" required minLength={3} /></Bidang>
+      <Bidang label="Nomor WhatsApp" petunjuk="Kosongkan untuk menghapus."><Input type="tel" inputMode="tel" value={nilai.whatsapp} onChange={(e) => setNilai({ ...nilai, whatsapp: e.target.value })} /></Bidang>
+      <div className="flex gap-2 sm:col-span-3">
+        <Tombol type="submit" sibuk={sibuk}>Simpan</Tombol>
+        <Tombol type="button" varian="hantu" onClick={tutup}>Batal</Tombol>
+      </div>
     </form>
   )
 }
@@ -56,7 +62,7 @@ export default function HalamanPengguna() {
   const [form, setForm] = useState({ peran: 'PENGURUS_UPK' as Peran, username: '', pengurusId: '', bidangId: '', nama: '', whatsapp: '', email: '' })
   const [kred, setKred] = useState<{ k: Kredensial; nama: string } | null>(null)
   const [galat, setGalat] = useState('')
-  const [ubahNomorId, setUbahNomorId] = useState<number | null>(null)
+  const [ubahId, setUbahId] = useState<number | null>(null)
 
   if (!adalah('ADMIN', 'SEKRETARIAT')) return <Pemberitahuan nada="merah">Halaman ini hanya untuk admin dan sekretariat.</Pemberitahuan>
   if (akun.isLoading || master.isLoading || !master.data) return <Memuat />
@@ -104,11 +110,22 @@ export default function HalamanPengguna() {
     }
   }
 
-  async function simpanNomor(id: number, nomor: string) {
+  async function simpanUbah(id: number, d: MasukanUbah) {
     setGalat('')
     try {
-      await aksi.ubah.mutateAsync({ id, body: { whatsapp: nomor } })
-      setUbahNomorId(null)
+      await aksi.ubah.mutateAsync({ id, body: d })
+      setUbahId(null)
+    } catch (err) {
+      setGalat(pesanGalat(err))
+    }
+  }
+
+  async function hapus(a: { id: number; nama: string; username: string }) {
+    if (!window.confirm(`Hapus akun ${a.nama} (@${a.username})? Akun tidak akan tampil lagi dan tidak bisa masuk. Username dan posisi pengurusnya bisa dipakai akun baru.`)) return
+    setGalat('')
+    try {
+      await aksi.hapus.mutateAsync(a.id)
+      if (ubahId === a.id) setUbahId(null)
     } catch (err) {
       setGalat(pesanGalat(err))
     }
@@ -170,12 +187,13 @@ export default function HalamanPengguna() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-1">
-                <Tombol varian="hantu" onClick={() => setUbahNomorId(ubahNomorId === a.id ? null : a.id)} aria-label={`Ubah nomor WhatsApp ${a.nama}`}><Pencil size={16} /> Nomor</Tombol>
+                <Tombol varian="hantu" className="px-3" onClick={() => setUbahId(ubahId === a.id ? null : a.id)} title="Ubah nama, username, nomor WhatsApp" aria-label={`Ubah akun ${a.nama}`}><Pencil size={16} /></Tombol>
                 <Tombol varian="hantu" onClick={() => kirimAkses(a)} disabled={!a.whatsapp || !a.aktif || aksi.notifikasiAkses.isPending} title={!a.whatsapp ? 'Nomor WhatsApp belum diisi' : !a.aktif ? 'Akun nonaktif' : 'Kirim pesan: aplikasi sudah dapat diakses'} aria-label={`Kirim akses WhatsApp ke ${a.nama}`}><MessageCircle size={16} /> WhatsApp</Tombol>
                 <Tombol varian="hantu" onClick={() => reset(a.id, a.nama)} aria-label={`Reset password ${a.nama}`}><KeyRound size={16} /> Reset</Tombol>
                 <Tombol varian="hantu" className={a.aktif ? 'text-red-600' : ''} onClick={() => aktifkan(a.id, !a.aktif)}>{a.aktif ? 'Nonaktifkan' : 'Aktifkan'}</Tombol>
+                <Tombol varian="hantu" className="px-3 text-red-600" onClick={() => hapus(a)} disabled={a.id === user?.id || aksi.hapus.isPending} title={a.id === user?.id ? 'Tidak dapat menghapus akun sendiri' : 'Hapus akun'} aria-label={`Hapus akun ${a.nama}`}><Trash2 size={16} /></Tombol>
               </div>
-              {ubahNomorId === a.id && <UbahNomor awal={a.whatsapp ?? ''} simpan={(n) => simpanNomor(a.id, n)} tutup={() => setUbahNomorId(null)} />}
+              {ubahId === a.id && <UbahAkun awal={{ username: a.username, nama: a.nama, whatsapp: a.whatsapp ?? '' }} simpan={(d) => simpanUbah(a.id, d)} tutup={() => setUbahId(null)} />}
             </li>
           ))}
         </ul>

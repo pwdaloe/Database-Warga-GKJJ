@@ -12,6 +12,8 @@ beforeEach(() => {
   vi.clearAllMocks()
   prisma.logAudit.create.mockResolvedValue({})
   prisma.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(prisma))
+  // Service mencari target lewat findFirst({ id, dihapusPada: null }); teruskan ke mock findUnique per id. Pencarian username kembar (id: { not }) → tidak ada.
+  prisma.pengguna.findFirst.mockImplementation(async (a: { where: { id?: unknown } }) => (typeof a.where.id === 'number' ? prisma.pengguna.findUnique(a) : null))
 })
 
 const akunDb = (ubah: Record<string, unknown> = {}) => ({
@@ -204,6 +206,53 @@ describe('ubah nomor WhatsApp akun', () => {
     dukungDb()
     expect((await request(app).put('/api/pengguna/20').set(h).send({ whatsapp: '12345' })).status).toBe(400)
     expect((await request(app).put('/api/pengguna/20').set(h).send({ whatsapp: 'abc' })).status).toBe(400)
+    expect(prisma.pengguna.update).not.toHaveBeenCalled()
+  })
+})
+
+describe('ubah username dan hapus akun (soft delete)', () => {
+  const admin = () => masuk(prisma, pengguna('SEKRETARIAT'))
+  const dukungDb = (akun: Record<string, unknown> = {}) => prisma.pengguna.findUnique.mockImplementation(async (args: { where: { id: number } }) => (args.where.id === 1 ? pengguna('SEKRETARIAT') : akunDb(akun)))
+
+  it('username disimpan huruf kecil; format tidak valid → 400', async () => {
+    const h = admin()
+    dukungDb()
+    prisma.pengguna.update.mockResolvedValue(akunDb())
+    expect((await request(app).put('/api/pengguna/20').set(h).send({ username: 'Ketua.Baru' })).status).toBe(200)
+    expect(prisma.pengguna.update.mock.calls[0]![0].data.username).toBe('ketua.baru')
+    expect((await request(app).put('/api/pengguna/20').set(h).send({ username: 'a b' })).status).toBe(400)
+    expect((await request(app).put('/api/pengguna/20').set(h).send({ username: 'ab' })).status).toBe(400)
+  })
+
+  it('username sudah dipakai akun lain → 409 dan tidak menyimpan', async () => {
+    const h = admin()
+    dukungDb()
+    prisma.pengguna.findFirst.mockImplementation(async (a: { where: { id?: unknown } }) => (typeof a.where.id === 'number' ? prisma.pengguna.findUnique(a) : { id: 77 }))
+    expect((await request(app).put('/api/pengguna/20').set(h).send({ username: 'dipakai' })).status).toBe(409)
+    expect(prisma.pengguna.update).not.toHaveBeenCalled()
+  })
+
+  it('hapus: soft delete (bukan delete), nonaktif, username dan posisi dibebaskan, tercatat di audit', async () => {
+    const h = admin()
+    dukungDb()
+    prisma.pengguna.update.mockResolvedValue({})
+    expect((await request(app).delete('/api/pengguna/20').set(h)).status).toBe(200)
+    const data = prisma.pengguna.update.mock.calls[0]![0].data
+    expect(data.dihapusPada).toBeInstanceOf(Date)
+    expect(data.aktif).toBe(false)
+    expect(data.pengurusId).toBeNull()
+    expect(data.username).toBe('ketua.koman~hapus20')
+    expect(JSON.stringify(prisma.logAudit.create.mock.calls)).toContain('HAPUS_AKUN')
+  })
+
+  it('hapus: tidak boleh akun sendiri (400), akun ADMIN oleh SEKRETARIAT (403), akun tidak ada/sudah terhapus (404)', async () => {
+    const h = admin()
+    dukungDb({ peran: 'ADMIN' })
+    expect((await request(app).delete('/api/pengguna/20').set(h)).status).toBe(403)
+    prisma.pengguna.findUnique.mockImplementation(async (args: { where: { id: number } }) => (args.where.id === 1 ? pengguna('SEKRETARIAT') : null))
+    expect((await request(app).delete('/api/pengguna/20').set(h)).status).toBe(404)
+    dukungDb()
+    expect((await request(app).delete('/api/pengguna/1').set(h)).status).toBe(400)
     expect(prisma.pengguna.update).not.toHaveBeenCalled()
   })
 })

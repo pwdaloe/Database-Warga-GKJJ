@@ -47,8 +47,13 @@ penggunaRouter.post('/:id/notifikasi-akses', async (req, res) => {
 
 penggunaRouter.put('/:id', async (req, res) => {
   const d = z
-    .object({ aktif: z.boolean().optional(), nama: z.string().trim().min(2).max(150).optional(), email: opsional(z.string().trim().email().max(150)), whatsapp: opsional(z.string().trim().max(20)) })
+    .object({ aktif: z.boolean().optional(), username: z.string().trim().toLowerCase().min(3).max(50).regex(/^[a-z0-9._-]+$/, 'Username: huruf kecil, angka, titik, garis bawah, strip').optional(), nama: z.string().trim().min(2).max(150).optional(), email: opsional(z.string().trim().email().max(150)), whatsapp: opsional(z.string().trim().max(20)) })
     .refine((x) => !x.whatsapp || normalizeWa(x.whatsapp) !== null, { message: 'Nomor WhatsApp tidak valid', path: ['whatsapp'] })
     .parse(req.body)
   ok(res, await svc.ubahAkun(pelaku(req), idParam(req.params['id']), d, ip(req)))
+})
+
+penggunaRouter.delete('/:id', async (req, res) => {
+  await svc.hapusAkun(pelaku(req), idParam(req.params['id']), ip(req))
+  ok(res, { dihapus: true })
 })

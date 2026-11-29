@@ -24,7 +24,7 @@ export const ringkasPengguna = {
 
 export async function login(username: string, password: string, ip: string | null) {
   const user = await prisma.pengguna.findFirst({
-    where: { username: { equals: username, mode: 'insensitive' }, aktif: true },
+    where: { username: { equals: username, mode: 'insensitive' }, aktif: true, dihapusPada: null },
     select: { ...ringkasPengguna, passwordHash: true },
   })
 

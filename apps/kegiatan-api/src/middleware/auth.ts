@@ -44,9 +44,9 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
 
   const p = await prisma.pengguna.findUnique({
     where: { id: sub },
-    select: { id: true, username: true, nama: true, peran: true, unitId: true, bidangId: true, aktif: true, wajibGantiPassword: true },
+    select: { id: true, username: true, nama: true, peran: true, unitId: true, bidangId: true, aktif: true, dihapusPada: true, wajibGantiPassword: true },
   })
-  if (!p || !p.aktif) throw new AppError(401, 'Akun tidak ditemukan atau dinonaktifkan')
+  if (!p || !p.aktif || p.dihapusPada) throw new AppError(401, 'Akun tidak ditemukan atau dinonaktifkan')
 
   req.user = {
     id: p.id,

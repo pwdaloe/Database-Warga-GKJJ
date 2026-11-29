@@ -15,6 +15,15 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.6.0',
+    tanggal: '2026-11-28',
+    judul: 'Hapus akun dan ubah username',
+    perubahan: [
+      { jenis: 'BARU', teks: 'Menu Akun pengguna: tombol hapus (ikon tempat sampah). Akun yang dihapus tidak tampil dan tidak bisa masuk, tetapi datanya tetap tersimpan di database (soft delete) agar jejak audit utuh. Username dan posisi pengurusnya dapat dipakai lagi.' },
+      { jenis: 'PEMBARUAN', teks: 'Tombol ubah (ikon pensil) kini membuka form nama, username, dan nomor WhatsApp; sebelumnya hanya nomor WhatsApp.' },
+    ],
+  },
+  {
     versi: '0.5.2',
     tanggal: '2026-11-16',
     judul: 'Perbaikan istilah pada pesan kelengkapan',

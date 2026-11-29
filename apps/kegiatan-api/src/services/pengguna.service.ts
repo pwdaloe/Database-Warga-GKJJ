@@ -50,7 +50,7 @@ export function pesanInfoAkses(nama: string, username: string, tautan: string): 
 }
 
 export async function daftarPengguna() {
-  return prisma.pengguna.findMany({ select: tampil, orderBy: [{ peran: 'asc' }, { username: 'asc' }] })
+  return prisma.pengguna.findMany({ where: { dihapusPada: null }, select: tampil, orderBy: [{ peran: 'asc' }, { username: 'asc' }] })
 }
 
 export interface MasukanAkun {
@@ -117,7 +117,7 @@ function kredensial(nama: string, username: string, whatsapp: string | null, pas
 }
 
 export async function resetPassword(pelaku: PenggunaLogin, id: number, ip: string | null) {
-  const target = await prisma.pengguna.findUnique({ where: { id }, select: tampil })
+  const target = await prisma.pengguna.findFirst({ where: { id, dihapusPada: null }, select: tampil })
   if (!target) throw new AppError(404, 'Akun tidak ditemukan')
   pastikanBolehKelolaPeran(pelaku, target.peran)
   const password = generatePassword(10)
@@ -126,23 +126,47 @@ export async function resetPassword(pelaku: PenggunaLogin, id: number, ip: strin
   return kredensial(target.nama, target.username, target.whatsapp, password)
 }
 
-export async function ubahAkun(pelaku: PenggunaLogin, id: number, d: { aktif?: boolean | undefined; nama?: string | undefined; email?: string | null | undefined; whatsapp?: string | null | undefined }, ip: string | null) {
-  const target = await prisma.pengguna.findUnique({ where: { id }, select: { peran: true, username: true } })
+export async function ubahAkun(pelaku: PenggunaLogin, id: number, d: { aktif?: boolean | undefined; username?: string | undefined; nama?: string | undefined; email?: string | null | undefined; whatsapp?: string | null | undefined }, ip: string | null) {
+  const target = await prisma.pengguna.findFirst({ where: { id, dihapusPada: null }, select: { peran: true, username: true } })
   if (!target) throw new AppError(404, 'Akun tidak ditemukan')
   pastikanBolehKelolaPeran(pelaku, target.peran)
+  if (d.username !== undefined && d.username !== target.username) {
+    // Login tidak peka huruf besar/kecil, jadi keunikan juga dicek tanpa membedakan huruf. Akun terhapus sudah dibebaskan usernamenya.
+    const kembar = await prisma.pengguna.findFirst({ where: { username: { equals: d.username, mode: 'insensitive' }, id: { not: id } }, select: { id: true } })
+    if (kembar) throw new AppError(409, 'Username sudah dipakai akun lain.')
+  }
   if (id === pelaku.id && d.aktif === false) throw new AppError(400, 'Anda tidak dapat menonaktifkan akun Anda sendiri.')
   const p = await prisma.pengguna.update({
     where: { id },
     data: {
       ...(d.aktif !== undefined ? { aktif: d.aktif } : {}),
+      ...(d.username !== undefined ? { username: d.username } : {}),
       ...(d.nama !== undefined ? { nama: d.nama } : {}),
       ...(d.email !== undefined ? { email: d.email } : {}),
       ...(d.whatsapp !== undefined ? { whatsapp: d.whatsapp } : {}),
     },
     select: tampil,
   })
-  await catatAudit({ penggunaId: pelaku.id, aksi: 'UBAH_AKUN', entitas: 'pengguna', entitasId: id, ringkasan: target.username, ipAddress: ip })
+  const ringkasan = d.username !== undefined && d.username !== target.username ? `${target.username} → ${d.username}` : target.username
+  await catatAudit({ penggunaId: pelaku.id, aksi: 'UBAH_AKUN', entitas: 'pengguna', entitasId: id, ringkasan, ipAddress: ip })
   return p
+}
+
+/**
+ * Hapus akun secara lunak (soft delete): baris tetap ada agar log audit utuh, tetapi tidak tampil dan tidak bisa masuk.
+ * Username dan posisi pengurus dibebaskan (username diberi akhiran ~hapus<id>) supaya bisa dipakai lagi oleh akun baru.
+ */
+export async function hapusAkun(pelaku: PenggunaLogin, id: number, ip: string | null) {
+  const target = await prisma.pengguna.findFirst({ where: { id, dihapusPada: null }, select: { peran: true, username: true } })
+  if (!target) throw new AppError(404, 'Akun tidak ditemukan')
+  if (id === pelaku.id) throw new AppError(400, 'Anda tidak dapat menghapus akun Anda sendiri.')
+  pastikanBolehKelolaPeran(pelaku, target.peran)
+  const akhiran = `~hapus${id}`
+  await prisma.pengguna.update({
+    where: { id },
+    data: { dihapusPada: new Date(), aktif: false, pengurusId: null, username: target.username.slice(0, 50 - akhiran.length) + akhiran },
+  })
+  await catatAudit({ penggunaId: pelaku.id, aksi: 'HAPUS_AKUN', entitas: 'pengguna', entitasId: id, ringkasan: `${target.username} (${target.peran})`, ipAddress: ip })
 }
 
 /**
@@ -152,7 +176,7 @@ export async function ubahAkun(pelaku: PenggunaLogin, id: number, d: { aktif?: b
  * Password hanya ada di respons ini (tidak disimpan, tidak masuk log).
  */
 export async function notifikasiAkses(pelaku: PenggunaLogin, id: number, ip: string | null) {
-  const target = await prisma.pengguna.findUnique({ where: { id }, select: tampil })
+  const target = await prisma.pengguna.findFirst({ where: { id, dihapusPada: null }, select: tampil })
   if (!target) throw new AppError(404, 'Akun tidak ditemukan')
   pastikanBolehKelolaPeran(pelaku, target.peran)
   if (!target.aktif) throw new AppError(409, 'Akun nonaktif; aktifkan dulu sebelum mengirim akses.')

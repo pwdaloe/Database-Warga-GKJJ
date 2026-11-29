@@ -61,6 +61,10 @@ export function useAksiAkun() {
       mutationFn: async (id: number) => (await api.post(`/pengguna/${id}/notifikasi-akses`)).data.data as Kredensial,
       onSuccess: segarkan,
     }),
+    hapus: useMutation({
+      mutationFn: async (id: number) => (await api.delete(`/pengguna/${id}`)).data.data as { dihapus: boolean },
+      onSuccess: segarkan,
+    }),
     ubah: useMutation({
       mutationFn: async ({ id, body }: { id: number; body: Record<string, unknown> }) => (await api.put(`/pengguna/${id}`, body)).data.data as AkunRow,
       onSuccess: segarkan,
