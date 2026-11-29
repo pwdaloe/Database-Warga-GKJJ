@@ -224,7 +224,8 @@ export interface Dashboard {
   tahun: Pick<Tahun, 'id' | 'tahun' | 'nama' | 'statusPengajuan'>
   unit: BarisDashboardUnit[]
   bidang: BarisDashboardBidang[]
-  acuan: Array<{ acuanId: number; kode: string; nama: string; jenis: string; jumlahProgram: number; totalRabTerkait: number }>
+  acuan: Array<{ acuanId: number; kode: string; nama: string; jenis: string; jumlahProgram: number; totalRabTerkait: number; rabBagi: number }>
+  keselarasan: { jumlahDiajukan: number; denganAcuan: number; tanpaAcuan: number; rabTanpaAcuan: number; multiAcuan: number; totalRab: number }
   total: RincianDana & {
     pagu: number; pengajuan: number; draft: number; jumlahDiajukan: number; jumlahDraft: number; tersedia: number; rasioKemandirian: number | null
     proyeksiKasJemaat: number | null; selisihProyeksi: number | null; program: CacahKlasifikasi; rabTanpaKas: number

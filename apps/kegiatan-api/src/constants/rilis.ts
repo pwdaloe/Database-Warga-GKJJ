@@ -15,6 +15,16 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.8.0',
+    tanggal: '2026-11-29',
+    judul: 'Keselarasan visi-misi lebih jelas di dashboard',
+    perubahan: [
+      { jenis: 'PEMBARUAN', teks: 'Dashboard, kartu keselarasan dengan visi dan misi: RAB tiap kegiatan kini dibagi rata ke acuan yang dipilihnya, sehingga seluruh persen berjumlah 100% (termasuk baris "Tanpa acuan"). RAB utuh per acuan tetap ditampilkan sebagai keterangan.' },
+      { jenis: 'BARU', teks: 'Bar proporsi pada tiap acuan, penanda merah "Belum ada kegiatan" untuk celah, dan ringkasan: berapa kegiatan sudah punya acuan, berapa tanpa acuan, dan berapa menaut ke dua acuan atau lebih.' },
+      { jenis: 'PEMBARUAN', teks: 'Judul kartu menyebut cakupan angka (Seluruh gereja, Bidang Anda, atau Unit Anda).' },
+    ],
+  },
+  {
     versi: '0.7.0',
     tanggal: '2026-11-29',
     judul: 'Login lebih mudah dan lebih aman',

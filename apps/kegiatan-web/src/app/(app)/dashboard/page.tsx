@@ -160,20 +160,55 @@ export default function HalamanDashboard() {
         </ul>
       </Kartu>
 
-      {d.acuan.length > 0 && (
-        <Kartu judul="Keselarasan dengan visi dan misi">
-          <p className="mb-3 text-sm text-gray-500">Kegiatan yang menaut ke beberapa acuan terhitung penuh pada tiap acuan (jumlahnya tidak boleh dijumlahkan). Acuan tanpa kegiatan menandakan celah.</p>
-          <ul className="space-y-2">
-            {d.acuan.filter((a) => a.jenis !== 'VISI').map((a) => (
-              <li key={a.acuanId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
-                <span className="font-medium">{a.nama}</span>
-                <span className="text-gray-600">{a.jumlahProgram} kegiatan · {formatRupiah(a.totalRabTerkait)} <span className="text-xs text-gray-400">({persen(a.totalRabTerkait, t.pengajuan)} dari pengajuan)</span></span>
-              </li>
-            ))}
-          </ul>
-        </Kartu>
-      )}
+      {d.acuan.length > 0 && <KeselarasanVisiMisi d={d} cakupan={semua ? 'Seluruh gereja' : adalah('KOORDINATOR_BIDANG') ? 'Bidang Anda' : 'Unit Anda'} />}
     </div>
+  )
+}
+
+const persen1 = (bagian: number, total: number): string => (total === 0 ? '—' : `${(Math.round((bagian / total) * 1000) / 10).toLocaleString('id-ID')}%`)
+
+function KeselarasanVisiMisi({ d, cakupan }: { d: NonNullable<ReturnType<typeof useDashboard>['data']>; cakupan: string }) {
+  const k = d.keselarasan
+  const baris = d.acuan.filter((a) => a.jenis !== 'VISI')
+  return (
+    <Kartu judul="Keselarasan kegiatan diajukan dengan visi dan misi" aksi={<Lencana nada="abu">{cakupan}</Lencana>}>
+      <p className="mb-3 text-sm text-gray-500">
+        RAB tiap kegiatan <strong>dibagi rata</strong> ke acuan yang dipilihnya, sehingga seluruh persen di bawah (termasuk &quot;Tanpa acuan&quot;) berjumlah 100% dari total pengajuan {formatRupiah(k.totalRab)}. Hanya kegiatan <strong>Diajukan</strong> yang dihitung.
+      </p>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Lencana nada="hijau">{k.denganAcuan} dari {k.jumlahDiajukan} kegiatan punya acuan</Lencana>
+        {k.tanpaAcuan > 0 && <Lencana nada="merah">{k.tanpaAcuan} kegiatan tanpa acuan</Lencana>}
+        <Lencana nada="biru">{k.multiAcuan} kegiatan menaut ≥ 2 acuan</Lencana>
+      </div>
+      <ul className="space-y-2">
+        {baris.map((a) => {
+          const bagian = k.totalRab > 0 ? (a.rabBagi / k.totalRab) * 100 : 0
+          return (
+            <li key={a.acuanId} className="rounded-lg border p-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium">{a.nama}</span>
+                {a.jumlahProgram === 0 ? <Lencana nada="merah">Belum ada kegiatan</Lencana> : <span className="font-semibold text-marine-900">{persen1(a.rabBagi, k.totalRab)}</span>}
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100" role="img" aria-label={`${a.nama}: ${persen1(a.rabBagi, k.totalRab)} dari total pengajuan`}>
+                <div className="h-full rounded-full bg-marine-500" style={{ width: `${Math.min(100, bagian)}%` }} />
+              </div>
+              <p className="mt-1.5 text-xs text-gray-500">
+                {formatRupiah(Math.round(a.rabBagi))} (dibagi rata) · {a.jumlahProgram} kegiatan, RAB utuh {formatRupiah(a.totalRabTerkait)}
+              </p>
+            </li>
+          )
+        })}
+        {k.tanpaAcuan > 0 && (
+          <li className="rounded-lg border border-dashed p-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium text-gray-700">Tanpa acuan</span>
+              <span className="font-semibold text-red-700">{persen1(k.rabTanpaAcuan, k.totalRab)}</span>
+            </div>
+            <p className="mt-1.5 text-xs text-gray-500">{formatRupiah(k.rabTanpaAcuan)} · {k.tanpaAcuan} kegiatan belum memilih acuan yang berlaku; lengkapi pada formulir kegiatan.</p>
+          </li>
+        )}
+      </ul>
+    </Kartu>
   )
 }
 

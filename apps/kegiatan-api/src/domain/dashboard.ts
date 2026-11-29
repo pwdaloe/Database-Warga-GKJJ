@@ -212,6 +212,9 @@ export function susunDashboard(m: MasukanDashboard) {
     })
 
   const diajukanSemua = m.programs.filter((p) => p.status === 'DIAJUKAN' && perUnit.some((u) => u.unitId === p.unitId))
+  // Hanya acuan aktif selain VISI yang dapat dipilih pada kegiatan; kegiatan tanpa satu pun acuan sah masuk "tanpa acuan".
+  const idAcuan = new Set(m.acuan.filter((a) => a.jenis !== 'VISI').map((a) => a.id))
+  const acuanSah = (p: MasukanProgram): number[] => [...new Set(p.acuanIds)].filter((id) => idAcuan.has(id))
   const perAcuan = m.acuan.map((a) => {
     const terkait = diajukanSemua.filter((p) => p.acuanIds.includes(a.id))
     return {
@@ -220,10 +223,21 @@ export function susunDashboard(m: MasukanDashboard) {
       nama: a.nama,
       jenis: a.jenis,
       jumlahProgram: terkait.length,
-      // Kegiatan yang menaut ke beberapa acuan terhitung penuh pada tiap acuan (bukan dibagi).
+      // RAB utuh: kegiatan multi-acuan terhitung penuh pada tiap acuan (jumlah antar-acuan TIDAK boleh dijumlahkan).
       totalRabTerkait: terkait.reduce((n, p) => n + p.totalRab, 0),
+      // RAB dibagi rata ke acuan yang dipilih kegiatan, sehingga seluruh baris acuan + "tanpa acuan" berjumlah total pengajuan.
+      rabBagi: terkait.reduce((n, p) => n + p.totalRab / (acuanSah(p).length || 1), 0),
     }
   })
+  const tanpaAcuan = diajukanSemua.filter((p) => acuanSah(p).length === 0)
+  const keselarasan = {
+    jumlahDiajukan: diajukanSemua.length,
+    denganAcuan: diajukanSemua.length - tanpaAcuan.length,
+    tanpaAcuan: tanpaAcuan.length,
+    rabTanpaAcuan: tanpaAcuan.reduce((n, p) => n + p.totalRab, 0),
+    multiAcuan: diajukanSemua.filter((p) => acuanSah(p).length >= 2).length,
+    totalRab: diajukanSemua.reduce((n, p) => n + p.totalRab, 0),
+  }
 
   const pagu = perBidang.reduce((n, b) => n + b.pagu, 0)
   const r = rincian(diajukanSemua)
@@ -246,5 +260,5 @@ export function susunDashboard(m: MasukanDashboard) {
   const ringkasStatus = { BELUM_MENGAJUKAN: 0, MANDIRI: 0, UNDER: 0, OVER: 0, SESUAI: 0 } as Record<StatusPagu, number>
   for (const u of perUnit) ringkasStatus[u.status] += 1
 
-  return { unit: perUnit, bidang: perBidang, acuan: perAcuan, total, ringkasStatus }
+  return { unit: perUnit, bidang: perBidang, acuan: perAcuan, keselarasan, total, ringkasStatus }
 }

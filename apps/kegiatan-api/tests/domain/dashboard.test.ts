@@ -184,6 +184,25 @@ describe('susunDashboard', () => {
     expect(h.acuan.find((a) => a.acuanId === 101)).toMatchObject({ jumlahProgram: 1, totalRabTerkait: 4_000_000 })
   })
 
+  it('RAB dibagi rata ke acuan kegiatan; baris acuan + tanpa acuan berjumlah total pengajuan', () => {
+    const h = susunDashboard({
+      ...dasar,
+      acuan: [...dasar.acuan, { id: 1, kode: 'VISI', nama: 'Visi', jenis: 'VISI' }],
+      programs: [
+        prog(1, 1, 'DIAJUKAN', 4_000_000, { acuanIds: [100, 101] }),
+        prog(2, 2, 'DIAJUKAN', 1_000_000, { acuanIds: [100] }),
+        prog(3, 3, 'DIAJUKAN', 3_000_000, { acuanIds: [] }),
+        prog(4, 3, 'DIAJUKAN', 2_000_000, { acuanIds: [999] }),
+        prog(5, 3, 'DRAFT', 8_000_000, { acuanIds: [100] }),
+      ],
+    })
+    expect(h.acuan.find((a) => a.acuanId === 100)).toMatchObject({ jumlahProgram: 2, totalRabTerkait: 5_000_000, rabBagi: 3_000_000 })
+    expect(h.acuan.find((a) => a.acuanId === 101)).toMatchObject({ jumlahProgram: 1, totalRabTerkait: 4_000_000, rabBagi: 2_000_000 })
+    expect(h.keselarasan).toEqual({ jumlahDiajukan: 4, denganAcuan: 2, tanpaAcuan: 2, rabTanpaAcuan: 5_000_000, multiAcuan: 1, totalRab: 10_000_000 })
+    const bagi = h.acuan.reduce((n, a) => n + a.rabBagi, 0)
+    expect(bagi + h.keselarasan.rabTanpaAcuan).toBe(h.keselarasan.totalRab)
+  })
+
   it('unit di luar cakupan (tidak ada di units) tidak ikut terhitung pada acuan', () => {
     const h = susunDashboard({ ...dasar, units: [unit(1, 10)], programs: [prog(1, 1, 'DIAJUKAN', 1_000_000, { acuanIds: [100] }), prog(2, 3, 'DIAJUKAN', 7_000_000, { acuanIds: [100] })] })
     expect(h.acuan.find((a) => a.acuanId === 100)).toMatchObject({ jumlahProgram: 1, totalRabTerkait: 1_000_000 })

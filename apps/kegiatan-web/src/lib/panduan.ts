@@ -50,9 +50,10 @@ export const BAGIAN_FORMULIR: readonly BagianFormulir[] = [
     cara: [
       'Baca kutipan visi di bagian ini, lalu centang minimal satu acuan.',
       'Uji sederhana: jika kegiatan ini berhasil, bagian mana dari visi yang menjadi lebih nyata?',
+      'Di Dashboard, anggaran kegiatan dibagi rata ke acuan yang Anda centang (dua acuan berarti masing-masing separuh), jadi memilih lebih banyak tidak menambah nilai kegiatan.',
       'Bila daftar acuan kosong, hubungi sekretariat (acuan diisi per tahun).',
     ],
-    kesalahan: ['Mencentang semua acuan agar aman. Pilih yang benar-benar dituju.'],
+    kesalahan: ['Mencentang semua acuan agar aman. Pilih yang benar-benar dituju; anggarannya akan terbagi rata ke semuanya.'],
   },
   {
     no: 3, judul: 'Latar belakang dan kebutuhan', wajib: true,
