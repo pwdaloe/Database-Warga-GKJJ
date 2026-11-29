@@ -182,7 +182,9 @@ export const PANDUAN_PERAN: readonly PanduanPeran[] = [
     intro: 'Mengelola master, akun, pagu, dan tahap siklus.',
     langkah: [
       'Master: tahun anggaran (tahap siklus, tanggal, proyeksi Kas Jemaat), struktur dan pagu bidang dan pos, acuan visi-misi, satuan, kategori biaya, dan bantuan WhatsApp.',
-      'Akun: buat akun, edit nomor WhatsApp, reset password, dan kirim akses lewat tombol WhatsApp (pada akun yang belum ganti password, tombol ini mereset password).',
+      'Akun: buat akun, reset password, dan kirim akses lewat tombol WhatsApp (pada akun yang belum ganti password, tombol ini mereset password).',
+      'Ubah akun (ikon pensil): mengubah nama, username, dan nomor WhatsApp. Setelah username diganti, pengguna masuk dengan username baru; beri tahu yang bersangkutan.',
+      'Hapus akun (ikon tempat sampah): akun tidak tampil lagi dan tidak bisa masuk, tetapi datanya tetap tersimpan di database untuk jejak audit. Username dan posisi pengurusnya bisa dipakai akun baru. Untuk sementara saja, pakai Nonaktifkan, yang bisa diaktifkan kembali. Akun sendiri tidak dapat dihapus.',
       'Memindahkan tahap ke Pra-muker membuat potret Usulan UPK secara otomatis dan tidak dapat diulang. Pindahkan hanya saat jendela UPK benar-benar ditutup.',
       'Anda dapat mengisi dan mengubah kegiatan atas nama unit mana pun, termasuk saat muker.',
     ],
@@ -223,6 +225,7 @@ export const TANYA_JAWAB: readonly Tanya[] = [
   { tanya: 'Kegiatan saya sudah diajukan, tetapi ingin diubah.', jawab: 'Selama pengajuan dibuka, tekan Tarik kembali ke draft, ubah, lalu ajukan lagi. Setelah ditutup atau memasuki pra-muker, hubungi sekretariat atau ketua bidang.' },
   { tanya: 'Kegiatan saya tidak memakai dana Gereja. Perlu dicatat?', jawab: 'Ya. Catat dengan sumber Swadaya, Penggalangan, atau Donasi agar seluruh kegiatan tercatat.' },
   { tanya: 'Lupa password atau akun belum bisa masuk.', jawab: 'Hubungi sekretariat lewat tombol Kirim masukan atau ikon WhatsApp; password sementara baru akan dikirim.' },
+  { tanya: 'Pengurus berganti. Bagaimana mengurus akunnya?', jawab: 'Admin atau sekretariat membuka Akun pengguna, menghapus akun lama (ikon tempat sampah), lalu membuat akun baru pada posisi yang sama. Bila hanya nama atau username yang berubah, cukup ubah lewat ikon pensil.' },
   { tanya: 'Tombol Kegiatan baru tidak muncul.', jawab: 'Pembuatan kegiatan hanya tersedia saat pengajuan dibuka dan untuk unit Anda. Periksa tahap yang tampil di spanduk atas aplikasi.' },
 ]
 

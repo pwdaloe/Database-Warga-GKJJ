@@ -15,6 +15,14 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.6.1',
+    tanggal: '2026-11-29',
+    judul: 'Panduan hapus akun dan ubah username',
+    perubahan: [
+      { jenis: 'PEMBARUAN', teks: 'Panduan Admin dan Sekretariat kini menjelaskan ubah akun (nama, username, WhatsApp) dan hapus akun, serta menambah pertanyaan tentang pergantian pengurus.' },
+    ],
+  },
+  {
     versi: '0.6.0',
     tanggal: '2026-11-28',
     judul: 'Hapus akun dan ubah username',
