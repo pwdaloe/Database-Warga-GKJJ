@@ -3,6 +3,48 @@
 
 ---
 
+## [2026-11-30 07:16 WIB] — Maintenance 2026-11-10..2026-11-29: Kegiatan v0.4.1–v0.8.0 (backfill) | ✅ ON TRACK, produksi di v0.8.0
+
+**Project**: Database Warga GKJJ (`kegiatan.gkjjakarta.org`)  
+**Reviewed**: Senin, 30 Nov 2026 pukul 07:16 WIB (hari muker)  
+**Reviewed by**: Claude Code PM Agent (backfill; entri ini menggantikan celah v0.4.1–v0.8.0)
+
+### 📊 Ringkasan
+- **Commit sejak entri terakhir**: 13 di luar `feat(sprint-N)` (dua di antaranya milik v0.4.0 yang sudah tercatat); 0 commit fix murni, 1 `chore: npm audit fix`. Total repo: 153 commit.
+- **Tes**: API 327 → 348, web 59 → 72, semua lulus (API diverifikasi ulang hari ini).
+- **Status produksi**: v0.4.0 (pagu bidang, siklus) dan seterusnya sudah live; v0.8.0 (`5106c76`) dikonfirmasi berjalan. Commit `74755c2` hanya dokumen dan tes, tanpa deploy. Catatan "belum dideploy / tidak di-commit" pada entri v0.4.0 di bawah sudah usang.
+
+### ✅ Done Since Last Review
+- **v0.4.1 (`e276dd0`)**: istilah "program" menjadi "kegiatan", butir jadwal menjadi "aktivitas".
+- **v0.5.0 (`17c7ed5`, 14 Nov)**: kirim akses lewat WhatsApp (`wa.me`, tanpa Business API), edit/kosongkan nomor WhatsApp akun, pesan pengingat tanpa password untuk akun yang sudah ganti password. Tanggal pra-muker 23 Nov dan muker 30 Nov dikonfirmasi (`855cdd0`).
+- **v0.5.1 (16 Nov)**: menu Panduan publik (`/panduan`) untuk semua peran, tombol Kirim masukan ke WhatsApp pusat bantuan. **v0.5.2**: perbaikan istilah "Aktivitas 1, 2, …" pada pesan kelengkapan (`03b0744`).
+- **v0.6.0 (`da48329`, 28 Nov)**: hapus akun (soft delete lewat `dihapus_pada`, username dan posisi pengurus dibebaskan, audit `HAPUS_AKUN`), ubah nama dan username. **v0.6.1 (`3f3ebb2`)**: Panduan admin disesuaikan.
+- **Pemeliharaan dependensi (`03cce4a`)**: `npm audit fix` tanpa `--force` (body-parser, follow-redirects, nodemailer, qs).
+- **v0.7.0 (`df3ef87`, 29 Nov)**: ikon lihat password, minta reset lewat WhatsApp di halaman masuk, password baru lebih ketat (min 10, bukan username/kata umum/pola mudah), sesi lama dicabut saat password berubah (kolom `password_berubah_pada`).
+- **v0.8.0 (`5106c76`, 29 Nov)**: dashboard keselarasan visi-misi, RAB dibagi rata (total 100%), bar proporsi, penanda celah, ringkasan sebaran, judul cakupan.
+- **Dokumen (`74755c2`)**: README, LANJUTAN, Panduan Admin sampai v0.8.0; retro 29 Nov; dua tes akun terhapus ditolak.
+- **Skema**: dua kolom nullable baru (`dihapus_pada`, `password_berubah_pada`); aman untuk `db push` tanpa SQL manual.
+
+### ⚠️ Blockers & Risks
+| Severity | Item | Sprint Terdampak |
+|----------|------|-----------------|
+| HIGH | CHANGELOG tertinggal 7 rilis dari produksi (pola terulang: pekerjaan di luar `/sprint` tidak memicu `/pm`); backfill ini menutupnya, tetapi belum ada pemicu otomatis | Semua rilis berikutnya |
+| MED | Sisa kerentanan dependensi produksi (effect via prisma 7, uuid via exceljs, zod major, postcss) butuh `--force`; ditunda sampai setelah muker | Jendela dependensi pasca-muker |
+| MED | Belum ada penguncian login per akun dan CSP (hanya batas per IP, 20 gagal/15 menit, sementara banyak pengurus berbagi IP wifi gereja) | Rilis keamanan berikutnya |
+| LOW | `AGENTS.md`, `.claude/skills/`, `docs/ANALISA_AGENDA_JEMAAT.md` belum di-commit dan belum diputuskan (commit atau `.gitignore`) | n/a |
+| LOW | Keputusan dari revisi alur anggaran (butir A/C) dan prioritas menu agenda portal my masih menunggu jawaban | K5 / agenda |
+
+### 💡 Rekomendasi PM
+1. Pasang pengait ringan: setiap rilis Kegiatan (entri `rilis.ts`) diikuti satu baris CHANGELOG pada commit yang sama, atau jalankan `/pm` tiap akhir hari kerja yang ada rilisnya.
+2. Setelah muker 30 Nov selesai, buka jendela dependensi (Next, Prisma, zod) dan satu rilis keamanan (penguncian login per akun, CSP) dengan jadwal deploy sepi.
+3. Putuskan nasib berkas yang belum di-commit; evaluasi pasca-muker atas fitur yang masih tertunda (Rumusan vs Disetujui, realokasi, "Kunci dan tetapkan").
+
+### 🏃 Next Sprint
+Pasca-muker: rilis keamanan + jendela dependensi; K5 (alur anggaran 2027 lanjutan) sesuai hasil muker.
+
+---
+
+
 ## [2026-11-10 WIB] — Kegiatan v0.4.0 (Sprint K4): pagu bidang, dana Gereja, tahap pra-muker | ✅ DONE di lokal, belum dideploy
 
 **Project**: Database Warga GKJJ (`kegiatan.gkjjakarta.org`). Rujukan keputusan: `docs/kegiatan/REVISI_ALUR_ANGGARAN_2027.md`.
