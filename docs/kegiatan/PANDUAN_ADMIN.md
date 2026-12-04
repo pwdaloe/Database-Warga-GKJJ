@@ -33,7 +33,7 @@ Tampilan bulan berisi **penanda**: tahun gerejawi, kegiatan PGI dan Sinode, dan 
 - 62 penanda 2027 diimpor dari `kalender-kegiatan-gkj-jakarta-2027.md`. Butir yang perlu dipastikan ada di keterangan penanda (Kamis Putih, Jumat Agung) dan di bagian akhir berkas itu.
 - Tema bulan (mis. Bulan Keluarga) tampil di bawah nama bulan. Untuk saat ini tema hanya diisi lewat impor; layar pengubahnya menyusul.
 - Pemasangan di server: `db push` (tabel baru, aman), lalu `npm run db:impor-kalender` (idempoten: hanya menambah, tidak menimpa suntingan). Dua ruangan baru (Ruang Ibadah Anak, Ruang Remaja) ditambah lewat menu Ruangan, atau lewat `db:seed`.
-- Jadwal ibadah rutin, pemeriksaan bentrok ruang, dan penggabungan ibadah belum ada (fase A2 dan A3, lihat `ANALISA_KALENDER_RUANGAN.md`).
+- Jadwal ibadah rutin dan pemeriksaan bentrok ruang ada di tab **Jadwal** (lihat bagian berikutnya). Penggabungan ibadah menyusul (fase A3, lihat `ANALISA_KALENDER_RUANGAN.md`).
 
 ## Jadwal ibadah dan kegiatan (menu **Kalender > Jadwal**, v0.11.0)
 Semua pengguna melihat; **admin, sekretariat, dan kepala kantor** mengelola.
@@ -43,6 +43,38 @@ Semua pengguna melihat; **admin, sekretariat, dan kepala kantor** mengelola.
 - **Bentrok**: dua kegiatan di ruangan dan tanggal yang sama tidak boleh beririsan jam (selesai 08.00 dan mulai 08.00 tidak bentrok). Server menolak dengan pesan yang menyebut kegiatan lawan. Kegiatan dibatalkan tidak menghalangi.
 - Pemasangan di server: `db push` (tabel baru), `npm run db:seed` (menambah 7 templat jadwal rutin, idempoten), lalu buka Jadwal > Jadwal rutin > Buat jadwal 2027.
 - Belum ada: penggabungan ibadah (mis. Pagi dan Siang digabung 08.00) dan penyesuaian hari raya (fase A3), serta catatan kehadiran/persembahan/petugas (fase D).
+
+## Cara mengisi kalender dan jadwal (urutan kerja)
+Untuk admin, sekretariat, dan kepala kantor. Menu **Kalender** punya tiga tab: **Kalender** (penanda bertanggal), **Jadwal** (kegiatan berjam), dan **Ruangan**.
+
+**Langkah 1. Lengkapi ruangan (sekali, tab Ruangan).** Pastikan lima ruangan ada dan aktif: Ruang Ibadah, Ruang Ibadah Anak, Ruang Pra Remaja, Ruang Remaja, Ruang Serba Guna. Luas, kapasitas, fasilitas, dan konfigurasi boleh diisi menyusul.
+
+**Langkah 2. Isi penanda (tab Kalender).**
+1. Ketuk tanggal, lalu pilih tambah penanda.
+2. Isi **Nama kegiatan**, **Kategori** dan **Subkategori** (tahun gerejawi, PGI, Sinode, GKJ Jakarta), **Tanggal mulai**. Kalau berlangsung beberapa hari, isi juga **Tanggal selesai**.
+3. Untuk hari raya atau Minggu liturgi, pilih **Warna liturgi**. Tanggal yang belum pasti: centang **tentatif**, lalu hapus centangnya setelah dikonfirmasi gereja.
+4. **Keterangan** dipakai untuk tema ibadah, misalnya tema HPKD/HPII pada Minggu pertama Oktober.
+5. Penanda hanya menandai hari. Tidak ada jam dan ruang, dan tidak diperiksa bentrok.
+
+**Langkah 3. Cek jadwal rutin (tab Jadwal > Jadwal rutin).** Ada 7 templat mingguan: tiga ibadah umum dan empat kebaktian kategorial. Untuk mengubahnya (misalnya jam), ubah templat. Isian templat: **Nama**, **Jenis**, **Hari**, **Jam mulai (WIB)**, **Durasi (menit)**, **Ruangan**, **Penyelenggara (unit)**, **Berlaku dari/sampai**. Perubahan hanya berlaku untuk kebaktian yang dibuat sesudahnya.
+
+**Langkah 4. Buat jadwal setahun.** Di Jadwal rutin tekan **Buat jadwal {tahun}**. Sistem membuat satu kebaktian per Minggu per templat (2027: 364). Layar menampilkan jumlah **dibuat** dan **dilewati**; yang dilewati karena bentrok disebutkan alasannya. Boleh ditekan ulang kapan saja, tidak membuat ganda dan tidak menimpa ubahan manual.
+
+**Langkah 5. Tambah kegiatan berjam di luar rutin (tab Jadwal > Pekan).**
+1. Pilih pekan (tombol **Ke pekan ini** untuk kembali), lalu tambah kegiatan.
+2. Isi **Nama kegiatan**, **Tanggal**, **Jam mulai** dan **Jam selesai**, **Unit penyelenggara**, **Status** (Terkonfirmasi atau Tentatif).
+3. **Tempat**: pilih **Ruangan** di gereja, atau pilih tempat di luar gereja lalu isi **Nama tempat di luar gereja**. Kegiatan di luar gereja tidak diperiksa bentroknya.
+4. Simpan. Bila ruangan dan jamnya beririsan dengan kegiatan lain, server menolak dan menyebut kegiatan yang bentrok. Ubah jam atau ruangan, lalu simpan lagi.
+
+**Langkah 6. Perubahan sehari-hari.**
+- Ibadah ditiadakan atau diganti jam: buka kegiatannya di Pekan lalu ubah jam atau ruangannya. Untuk meniadakan, ubah **Status** menjadi **Dibatalkan** (tetap tercatat, tidak menghalangi ruangan); **Pulihkan** untuk mengaktifkannya lagi.
+- Hapus hanya untuk kegiatan yang diketik manual. Kebaktian hasil jadwal rutin dibatalkan, bukan dihapus.
+- Penggabungan ibadah sementara (Pagi dan Siang jadi 08.00): untuk saat ini ubah jam kebaktian terkait per tanggal secara manual. Fitur penggabungan otomatis menyusul di fase A3.
+
+**Kesalahan umum**
+- *Bentrok ruang*: periksa apakah kegiatan lain, termasuk yang berstatus Tentatif, memakai ruangan yang sama. Kegiatan Dibatalkan tidak menghalangi. Jam selesai yang sama dengan jam mulai kegiatan lain tidak dianggap bentrok.
+- *Jadwal 2027 belum muncul*: tombol Buat jadwal belum ditekan, atau ruangan templat belum aktif.
+- *Penanda tidak tampil*: periksa chip kategori di atas kisi; penyaring mungkin masih aktif.
 
 ## Akun
 - Buat akun dari menu **Akun**; password sementara tampil **sekali** dengan tombol kirim WhatsApp. Pengguna wajib menggantinya saat masuk pertama.
