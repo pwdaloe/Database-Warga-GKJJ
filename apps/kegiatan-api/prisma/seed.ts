@@ -10,6 +10,7 @@ import 'dotenv/config'
 import bcrypt from 'bcryptjs'
 import { prisma } from '../src/utils/prisma.js'
 import { PROGRAM_2026 } from './data/program2026.js'
+import { isiKalender } from './kalenderSeed.js'
 
 const BIDANG = [
   { kode: 'PERIBADAHAN', nama: 'Peribadahan', urutan: 1 },
@@ -49,6 +50,7 @@ const POS = [
   { kode: 'POS_MAJELIS', nama: 'Kemajelisan', singkatan: 'Kemajelisan', alias: [], bidang: 'KEMAJELISAN', pagu: 0 },
 ] as const
 
+const RUANGAN_AWAL = ['Ruang Ibadah', 'Ruang Serba Guna', 'Ruang Pra Remaja', 'Ruang Ibadah Anak', 'Ruang Remaja']
 const SATUAN = ['Kegiatan', 'Orang', 'Paket', 'Sesi', 'Kali', 'Hari', 'Bulan', 'Jam', 'Buah', 'Set', 'Unit', 'Lembar', 'Eksemplar', 'Terbitan', 'Lembaga', 'Penerima']
 const KATEGORI_BIAYA = [
   'Konsumsi', 'Narasumber/fasilitator', 'Bahan dan modul', 'Perlengkapan', 'Dokumentasi dan evaluasi',
@@ -145,6 +147,12 @@ async function seedMaster(): Promise<void> {
 
   for (const [i, nama] of SATUAN.entries()) await prisma.satuan.upsert({ where: { nama }, update: {}, create: { nama, urutan: i } })
   for (const [i, nama] of KATEGORI_BIAYA.entries()) await prisma.kategoriBiaya.upsert({ where: { nama }, update: {}, create: { nama, urutan: i } })
+
+  // Ruangan awal: hanya nama; luas, kapasitas, fasilitas, dan tata ruang diisi sekretariat/kepala kantor di menu Ruangan (tidak menimpa isian).
+  for (const [i, nama] of RUANGAN_AWAL.entries()) await prisma.ruangan.upsert({ where: { nama }, update: {}, create: { nama, urutan: i } })
+
+  const kal = await isiKalender(prisma)
+  console.log(`  ✓ kalender 2027: ${kal.penanda} penanda baru, ${kal.tema} tema bulan baru`)
 
   if ((await prisma.program2026.count()) === 0) {
     const unitByKode = new Map((await prisma.unit.findMany({ select: { id: true, kode: true } })).map((u) => [u.kode, u.id]))

@@ -232,3 +232,37 @@ export interface Dashboard {
   }
   ringkasStatus: Record<StatusPagu, number>
 }
+
+export interface KonfigurasiRuangan { nama: string; kapasitas: number | null; keterangan: string | null }
+export interface Ruangan {
+  id: number
+  kode: string | null
+  nama: string
+  lokasi: string | null
+  deskripsi: string | null
+  luasM2: number | null
+  kapasitas: number | null
+  fasilitas: string[]
+  konfigurasi: KonfigurasiRuangan[] | null
+  catatan: string | null
+  urutan: number
+  aktif: boolean
+}
+
+export interface RefKalender { id: number; kode: string; label: string }
+export interface WarnaKalender extends RefKalender { hex: string }
+export interface PenandaKalender {
+  id: number
+  kode: string
+  mulai: string // YYYY-MM-DD
+  selesai: string
+  nama: string
+  keterangan: string | null
+  statusTanggal: 'TERKONFIRMASI' | 'TENTATIF'
+  sumber: 'DOKUMEN' | 'TURUNAN' | 'MANUAL'
+  kategori: RefKalender
+  subkategori: RefKalender
+  warna: WarnaKalender | null
+}
+export interface TemaBulanKalender { id: number; kode: string; tahun: number; bulan: number; nama: string; tanggalBelumPasti: boolean; kategori: RefKalender }
+export interface ReferensiKalender { kategori: RefKalender[]; subkategori: RefKalender[]; warna: WarnaKalender[] }

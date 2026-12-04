@@ -19,6 +19,22 @@ Tanggal rencana buka/tutup, pra-muker, dan muker hanya informasi; **yang menentu
 - **Satuan** dan **Kategori biaya**: saran pada RAB dan dasar rekap.
 - **Tahun baru**: salin pagu dan visi-misi dari tahun lain sebagai nilai awal, lalu ubah.
 
+## Ruangan (menu **Ruangan**, v0.9.0)
+Master ruangan gereja, terpisah dari menu Master. Dapat diubah oleh **admin, sekretariat, dan kepala kantor**; peran lain hanya melihat ruangan yang aktif.
+- Awal: Ruang Ibadah, Ruang Serba Guna, Ruang Pra Remaja (hanya nama). Hanya **nama** yang wajib; sisanya dilengkapi bertahap.
+- Isian: kode, lokasi (gedung/lantai), luas (m²), kapasitas maksimum, fasilitas (satu per baris), **konfigurasi ruangan** (tata ruang beserta kapasitasnya, mis. Teater 120, Kelas 60), deskripsi, catatan pemakaian.
+- Tidak ada tombol hapus: ruangan yang tidak dipakai **dinonaktifkan** (hilang dari pilihan, riwayat aman).
+- Pasang di server: tabel baru `ruangan` lewat `db push` (tabel baru, aman), lalu `npm run db:seed` untuk tiga ruangan awal (upsert, tidak menimpa isian).
+
+## Kalender (menu **Kalender**, v0.10.0)
+Tampilan bulan berisi **penanda**: tahun gerejawi, kegiatan PGI dan Sinode, dan agenda GKJ Jakarta bertanggal (tanpa jam, tanpa ruang). Semua pengguna dapat melihat; **admin, sekretariat, dan kepala kantor** dapat menambah, mengubah, dan menghapus.
+- Ketuk tanggal untuk melihat penandanya. Titik berwarna = warna liturgi (putih bergaris tepi). Chip kategori di atas kisi menyaring tampilan.
+- Penanda boleh berupa rentang (isi tanggal selesai). **Tanggal tentatif** diberi tanda kuning; hapus centang "tentatif" setelah dikonfirmasi gereja.
+- 62 penanda 2027 diimpor dari `kalender-kegiatan-gkj-jakarta-2027.md`. Butir yang perlu dipastikan ada di keterangan penanda (Kamis Putih, Jumat Agung) dan di bagian akhir berkas itu.
+- Tema bulan (mis. Bulan Keluarga) tampil di bawah nama bulan. Untuk saat ini tema hanya diisi lewat impor; layar pengubahnya menyusul.
+- Pemasangan di server: `db push` (tabel baru, aman), lalu `npm run db:impor-kalender` (idempoten: hanya menambah, tidak menimpa suntingan). Dua ruangan baru (Ruang Ibadah Anak, Ruang Remaja) ditambah lewat menu Ruangan, atau lewat `db:seed`.
+- Jadwal ibadah rutin, pemeriksaan bentrok ruang, dan penggabungan ibadah belum ada (fase A2 dan A3, lihat `ANALISA_KALENDER_RUANGAN.md`).
+
 ## Akun
 - Buat akun dari menu **Akun**; password sementara tampil **sekali** dengan tombol kirim WhatsApp. Pengguna wajib menggantinya saat masuk pertama.
 - **Ubah** (ikon pensil): nama, username, dan nomor WhatsApp. Setelah username diganti, pengguna masuk dengan username baru.

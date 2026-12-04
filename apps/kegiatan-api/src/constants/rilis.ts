@@ -15,6 +15,27 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.10.0',
+    tanggal: '2026-12-04',
+    judul: 'Kalender kegiatan: tahun gerejawi 2027',
+    perubahan: [
+      { jenis: 'BARU', teks: 'Menu Kalender: tampilan bulan dengan penanda tahun gerejawi, kegiatan PGI dan Sinode, serta agenda GKJ Jakarta 2027 (62 penanda, termasuk Paskah, Pentakosta, Adven, dan Natal), lengkap dengan warna liturgi dan tema bulanan.' },
+      { jenis: 'BARU', teks: 'Admin, sekretariat, dan kepala kantor dapat menambah, mengubah, dan menghapus penanda; tanggal yang masih perlu dikonfirmasi diberi tanda "Tanggal tentatif".' },
+      { jenis: 'BARU', teks: 'Daftar penanda dapat disaring per kategori. Satu penanda dapat berupa rentang beberapa hari (mis. Pekan Doa Pentakosta).' },
+      { jenis: 'PEMBARUAN', teks: 'Menu Ruangan kini berada satu kelompok dengan Kalender. Ruangan awal bertambah: Ruang Ibadah Anak dan Ruang Remaja.' },
+    ],
+  },
+  {
+    versi: '0.9.0',
+    tanggal: '2026-12-04',
+    judul: 'Master ruangan gereja',
+    perubahan: [
+      { jenis: 'BARU', teks: 'Menu Ruangan: daftar ruangan gereja (awal: Ruang Ibadah, Ruang Serba Guna, Ruang Pra Remaja) yang diisi sekretariat dan kepala kantor.' },
+      { jenis: 'BARU', teks: 'Tiap ruangan dapat diberi kode, lokasi, luas (m²), kapasitas, daftar fasilitas, dan konfigurasi tata ruang (mis. Teater 120 orang, Kelas 60 orang), serta dinonaktifkan bila tidak dipakai.' },
+      { jenis: 'PEMBARUAN', teks: 'Semua pengguna dapat melihat daftar ruangan aktif; ini dasar untuk kalender kegiatan dan pilihan tempat berikutnya.' },
+    ],
+  },
+  {
     versi: '0.8.0',
     tanggal: '2026-11-29',
     judul: 'Keselarasan visi-misi lebih jelas di dashboard',

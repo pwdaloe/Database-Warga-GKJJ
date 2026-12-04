@@ -3,7 +3,7 @@
 import clsx from 'clsx'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart3, BookOpen, ClipboardList, LogOut, MessageCircle, Settings, Users, Wallet } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarDays, ClipboardList, LogOut, MessageCircle, Settings, Users, Wallet } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useMaster, useVersi } from '@/hooks/useData'
 import { tautanDukungan } from '@/lib/dukungan'
@@ -25,6 +25,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: '/dashboard', label: 'Dashboard', ikon: BarChart3, tampil: true },
     { href: '/alokasi', label: 'Alokasi', ikon: Wallet, tampil: adalah('KOORDINATOR_BIDANG') },
     { href: '/admin/master', label: 'Master', ikon: Settings, tampil: adalah('ADMIN', 'SEKRETARIAT') },
+    { href: '/kalender', label: 'Kalender', ikon: CalendarDays, tampil: true, juga: ['/ruangan'] },
     { href: '/admin/pengguna', label: 'Akun', ikon: Users, tampil: adalah('ADMIN', 'SEKRETARIAT') },
     { href: '/panduan', label: 'Panduan', ikon: BookOpen, tampil: true },
   ].filter((m) => m.tampil)
@@ -70,7 +71,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <nav className="tanpa-cetak fixed inset-x-0 bottom-0 z-30 grid border-t bg-white sm:hidden" style={{ gridTemplateColumns: `repeat(${menu.length}, 1fr)` }} aria-label="Menu utama">
         {menu.map((m) => {
           const Ikon = m.ikon
-          const aktif = path.startsWith(m.href)
+          const aktif = [m.href, ...(m.juga ?? [])].some((h) => path.startsWith(h))
           return (
             <Link key={m.href} href={m.href} aria-current={aktif ? 'page' : undefined} className={clsx('flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-xs', aktif ? 'font-semibold text-marine-700' : 'text-gray-500')}>
               <Ikon size={20} />
