@@ -11,6 +11,7 @@ import bcrypt from 'bcryptjs'
 import { prisma } from '../src/utils/prisma.js'
 import { PROGRAM_2026 } from './data/program2026.js'
 import { isiKalender } from './kalenderSeed.js'
+import { isiJadwalRutin } from './jadwalSeed.js'
 
 const BIDANG = [
   { kode: 'PERIBADAHAN', nama: 'Peribadahan', urutan: 1 },
@@ -153,6 +154,7 @@ async function seedMaster(): Promise<void> {
 
   const kal = await isiKalender(prisma)
   console.log(`  ✓ kalender 2027: ${kal.penanda} penanda baru, ${kal.tema} tema bulan baru`)
+  console.log(`  ✓ jadwal rutin: ${await isiJadwalRutin(prisma)} templat baru (kebaktian per tanggal dibuat dari menu Jadwal)`)
 
   if ((await prisma.program2026.count()) === 0) {
     const unitByKode = new Map((await prisma.unit.findMany({ select: { id: true, kode: true } })).map((u) => [u.kode, u.id]))

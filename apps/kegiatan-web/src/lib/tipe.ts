@@ -266,3 +266,37 @@ export interface PenandaKalender {
 }
 export interface TemaBulanKalender { id: number; kode: string; tahun: number; bulan: number; nama: string; tanggalBelumPasti: boolean; kategori: RefKalender }
 export interface ReferensiKalender { kategori: RefKalender[]; subkategori: RefKalender[]; warna: WarnaKalender[] }
+
+export type StatusPelaksanaan = 'TERKONFIRMASI' | 'TENTATIF' | 'DIBATALKAN'
+export type JenisJadwalRutin = 'IBADAH_UMUM' | 'IBADAH_KATEGORIAL' | 'LAINNYA'
+export interface Pelaksanaan {
+  id: number
+  jadwalRutinId: number | null
+  tanggal: string // YYYY-MM-DD
+  jamMulai: string // HH:MM
+  jamSelesai: string
+  nama: string
+  ruangan: { id: number; nama: string } | null
+  tempatLain: string | null
+  unit: UnitRingkas | null
+  status: StatusPelaksanaan
+  diubahManual: boolean
+  keterangan: string | null
+}
+export interface JadwalRutin {
+  id: number
+  kode: string
+  nama: string
+  jenis: JenisJadwalRutin
+  hari: number // 0 = Minggu
+  jamMulai: string
+  jamSelesai: string
+  durasiMenit: number
+  ruangan: { id: number; nama: string; aktif: boolean }
+  unit: UnitRingkas | null
+  berlakuDari: string
+  berlakuSampai: string | null
+  urutan: number
+  aktif: boolean
+}
+export interface HasilBuatJadwal { dibuat: number; sudahAda: number; dilewati: Array<{ tanggal: string; nama: string; alasan: string }> }

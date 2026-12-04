@@ -17,6 +17,7 @@ import { dashboardRouter } from './routes/dashboard.js'
 import { versiRouter } from './routes/versi.js'
 import { ruanganRouter } from './routes/ruangan.js'
 import { kalenderRouter } from './routes/kalender.js'
+import { jadwalRouter } from './routes/jadwal.js'
 
 const app = express()
 
@@ -46,6 +47,7 @@ app.use('/api/program', programRouter)
 app.use('/api/dashboard', dashboardRouter)
 app.use('/api/ruangan', ruanganRouter)
 app.use('/api/kalender', kalenderRouter)
+app.use('/api/jadwal', jadwalRouter)
 
 app.use(notFound)
 app.use(errorHandler)

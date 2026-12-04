@@ -25,7 +25,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: '/dashboard', label: 'Dashboard', ikon: BarChart3, tampil: true },
     { href: '/alokasi', label: 'Alokasi', ikon: Wallet, tampil: adalah('KOORDINATOR_BIDANG') },
     { href: '/admin/master', label: 'Master', ikon: Settings, tampil: adalah('ADMIN', 'SEKRETARIAT') },
-    { href: '/kalender', label: 'Kalender', ikon: CalendarDays, tampil: true, juga: ['/ruangan'] },
+    { href: '/kalender', label: 'Kalender', ikon: CalendarDays, tampil: true, juga: ['/ruangan', '/jadwal'] },
     { href: '/admin/pengguna', label: 'Akun', ikon: Users, tampil: adalah('ADMIN', 'SEKRETARIAT') },
     { href: '/panduan', label: 'Panduan', ikon: BookOpen, tampil: true },
   ].filter((m) => m.tampil)

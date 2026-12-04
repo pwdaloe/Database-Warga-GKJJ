@@ -189,7 +189,7 @@ Konsekuensi untuk model: tema ibadah berasal dari penanda pada tanggal yang sama
 |---|---|
 | Master ruangan | **Selesai (v0.9.0)** |
 | **A1** | **Selesai di lokal (v0.10.0)**: master kategori/subkategori/warna, `PenandaKalender`, `TemaBulan`, impor 62 penanda + 6 tema (`npm run db:impor-kalender`), tampilan bulan, CRUD penanda. Belum: layar pengubah tema bulan dan master referensi (kategori/subkategori/warna masih hanya dari impor) |
-| A2 | Berikut: `JadwalRutin` (7 kebaktian), generator `Pelaksanaan`, pemeriksaan bentrok |
+| A2 | **Selesai di lokal (v0.11.0)**: `JadwalRutin` (7 kebaktian), `Pelaksanaan` per tanggal, generator idempoten (364 baris untuk 2027), pemeriksaan bentrok (server, kunci penasihat per ruangan), tampilan pekan per hari/per ruang, tab Jadwal rutin. Pelaksanaan boleh di luar gereja (`tempatLain`); master lokasi luar menyusul (B) |
 | A3 | `PenyesuaianJadwal`: gabung ibadah, ganti jam, libur |
 | B, C, D | Seperti tabel fase di atas; D memuat catatan kebaktian (jumlah hadir, persembahan, petugas) |
 
@@ -197,3 +197,12 @@ Konsekuensi untuk model: tema ibadah berasal dari penanda pada tanggal yang sama
 1. Hari raya (Natal 24-25 Des, Jumat Agung, Paskah): jam ibadah khusus diatur per tanggal lewat penyesuaian, atau ada jadwal tetap tahunan?
 2. Warna **Kamis Putih** (di berkas ungu) dan **Jumat Agung** (ungu, sedangkan "Kematian Tuhan Yesus" hitam pada hari yang sama): dipastikan oleh gereja.
 3. Admin ikut melihat persembahan, atau hanya empat peran yang disebut?
+
+## Keputusan 5 Des: urutan menuju portal `my`
+- Disetujui **urutan 1**: A2 (jadwal ibadah) dulu, lalu endpoint publik `GET /api/publik/kalender` (+ jadwal ibadah), lalu portal `my` minimal. Warga melihat kalender gerejawi dan "Ibadah berikutnya" sekaligus; ICS dan Bagikan ke WhatsApp menyusul.
+- Terbuka: (1) penanda ketikan sekretariat default Publik atau Internal (usulan: Publik, pilihan terlihat); (2) tanggal tentatif tampil publik berlabel "tentatif" atau disembunyikan; (3) warna Kamis Putih dan Jumat Agung dipastikan; (4) kolom `visibilitas` pada `PenandaKalender` dan `Pelaksanaan` ditambah sebelum endpoint publik.
+
+## Catatan teknis A2
+- Jam disimpan sebagai menit sejak tengah malam; tanggal bertipe DATE. Rentang bentrok setengah terbuka `[mulai, selesai)`.
+- Bentrok dijaga di service dalam transaksi dengan `pg_advisory_xact_lock(7001, ruanganId)`, bukan exclusion constraint (butuh `btree_gist` dan hak superuser). Kunci ini cukup selama semua penulisan lewat API; penulisan langsung ke database melewatinya.
+- Pembuatan jadwal: kandidat yang bentrok dilewati dan dilaporkan dengan alasan; baris yang sudah ada (apa pun statusnya) tidak disentuh. Ini dasar penggabungan ibadah di A3 (membatalkan baris sumber, membuat baris gabungan).

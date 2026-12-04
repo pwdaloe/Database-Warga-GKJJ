@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import type { Dashboard, Dukungan, InfoVersi, Master, ProgramDetail, ProgramRingkas, PenandaKalender, ReferensiKalender, Ruangan, TemaBulanKalender } from '@/lib/tipe'
+import type { Dashboard, Dukungan, HasilBuatJadwal, InfoVersi, JadwalRutin, Master, Pelaksanaan, PenandaKalender, ProgramDetail, ProgramRingkas, ReferensiKalender, Ruangan, TemaBulanKalender } from '@/lib/tipe'
 
 export function useMaster(tahunId?: number) {
   return useQuery({
@@ -127,5 +127,58 @@ export function useHapusPenanda() {
   return useMutation({
     mutationFn: async (id: number) => (await api.delete(`/kalender/penanda/${id}`)).data.data,
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['kalender'] }),
+  })
+}
+
+export function useJadwal(dari: string, sampai: string) {
+  return useQuery({
+    queryKey: ['jadwal', dari, sampai],
+    queryFn: async () => {
+      const r = (await api.get('/jadwal', { params: { dari, sampai } })).data as { data: Pelaksanaan[]; meta: { bolehKelola: boolean } }
+      return { daftar: r.data, bolehKelola: r.meta.bolehKelola }
+    },
+    placeholderData: (sebelumnya) => sebelumnya,
+  })
+}
+
+export function useJadwalRutin() {
+  return useQuery({
+    queryKey: ['jadwal-rutin'],
+    queryFn: async () => {
+      const r = (await api.get('/jadwal/rutin')).data as { data: JadwalRutin[]; meta: { bolehKelola: boolean } }
+      return { daftar: r.data, bolehKelola: r.meta.bolehKelola }
+    },
+  })
+}
+
+export function useSimpanPelaksanaan() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, body }: { id?: number; body: unknown }) => (await (id ? api.put(`/jadwal/${id}`, body) : api.post('/jadwal', body))).data.data as Pelaksanaan,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['jadwal'] }),
+  })
+}
+
+export function useHapusPelaksanaan() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: number) => (await api.delete(`/jadwal/${id}`)).data.data,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['jadwal'] }),
+  })
+}
+
+export function useSimpanRutin() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, body }: { id?: number; body: unknown }) => (await (id ? api.put(`/jadwal/rutin/${id}`, body) : api.post('/jadwal/rutin', body))).data.data as JadwalRutin,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['jadwal-rutin'] }),
+  })
+}
+
+export function useBuatJadwal() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (rentang: { dari: string; sampai: string }) => (await api.post('/jadwal/buat', rentang)).data.data as HasilBuatJadwal,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['jadwal'] }),
   })
 }

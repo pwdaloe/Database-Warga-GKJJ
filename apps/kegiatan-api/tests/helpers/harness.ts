@@ -67,7 +67,9 @@ export function buatPrisma() {
     tahunAnggaran: m('findUnique', 'findFirst', 'findMany', 'create', 'update', 'updateMany'),
     acuanStrategis: m('findMany', 'count', 'create', 'update', 'delete'),
     satuan: m('findMany', 'create', 'update'),
-    ruangan: m('findMany', 'findFirst', 'create', 'update'),
+    ruangan: m('findMany', 'findFirst', 'findUnique', 'create', 'update'),
+    jadwalRutin: m('findMany', 'create', 'update'),
+    pelaksanaan: m('findMany', 'findFirst', 'findUnique', 'create', 'createMany', 'update', 'delete'),
     penandaKalender: m('findMany', 'create', 'update', 'delete'),
     temaBulan: m('findMany', 'create', 'update', 'delete'),
     kategoriKalender: m('findMany', 'findUnique'),
@@ -83,6 +85,7 @@ export function buatPrisma() {
     sumberDana: m('deleteMany'),
     logAudit: m('create'),
     $transaction: vi.fn(),
+    $executeRaw: vi.fn(),
   }
   prisma.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(prisma))
   prisma.logAudit.create.mockResolvedValue({})

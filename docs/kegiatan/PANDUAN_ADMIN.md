@@ -35,6 +35,15 @@ Tampilan bulan berisi **penanda**: tahun gerejawi, kegiatan PGI dan Sinode, dan 
 - Pemasangan di server: `db push` (tabel baru, aman), lalu `npm run db:impor-kalender` (idempoten: hanya menambah, tidak menimpa suntingan). Dua ruangan baru (Ruang Ibadah Anak, Ruang Remaja) ditambah lewat menu Ruangan, atau lewat `db:seed`.
 - Jadwal ibadah rutin, pemeriksaan bentrok ruang, dan penggabungan ibadah belum ada (fase A2 dan A3, lihat `ANALISA_KALENDER_RUANGAN.md`).
 
+## Jadwal ibadah dan kegiatan (menu **Kalender > Jadwal**, v0.11.0)
+Semua pengguna melihat; **admin, sekretariat, dan kepala kantor** mengelola.
+- **Pekan**: kebaktian dan kegiatan berjam per hari (HP) atau per ruangan (layar lebar), dengan penanda tahun gerejawi di tiap hari. Kegiatan dapat diubah, dibatalkan (tetap tercatat, tidak terhapus), dipulihkan, atau dipindah ke luar gereja. Hanya kegiatan ketikan manual yang dapat dihapus.
+- **Jadwal rutin**: templat mingguan. Awal: Ibadah Pagi 06.30, Siang 09.00, Sore 17.00 (Ruang Ibadah, 90 menit); Kebaktian Anak 07.00 (Ruang Ibadah Anak), Pra Remaja 07.00 dan Pemuda 09.00 (Ruang Pra Remaja), Remaja 07.00 (Ruang Remaja), masing-masing 60 menit. Pra Remaja berunit Komisi Anak.
+- **Susun kebaktian per tanggal**: tombol "Buat jadwal {tahun}" membuat satu kebaktian per Minggu per jadwal (7 x 52 = 364 untuk 2027). Aman diulang; yang sudah ada tidak disentuh. Mengubah jadwal rutin hanya berlaku untuk kebaktian yang dibuat sesudahnya.
+- **Bentrok**: dua kegiatan di ruangan dan tanggal yang sama tidak boleh beririsan jam (selesai 08.00 dan mulai 08.00 tidak bentrok). Server menolak dengan pesan yang menyebut kegiatan lawan. Kegiatan dibatalkan tidak menghalangi.
+- Pemasangan di server: `db push` (tabel baru), `npm run db:seed` (menambah 7 templat jadwal rutin, idempoten), lalu buka Jadwal > Jadwal rutin > Buat jadwal 2027.
+- Belum ada: penggabungan ibadah (mis. Pagi dan Siang digabung 08.00) dan penyesuaian hari raya (fase A3), serta catatan kehadiran/persembahan/petugas (fase D).
+
 ## Akun
 - Buat akun dari menu **Akun**; password sementara tampil **sekali** dengan tombol kirim WhatsApp. Pengguna wajib menggantinya saat masuk pertama.
 - **Ubah** (ikon pensil): nama, username, dan nomor WhatsApp. Setelah username diganti, pengguna masuk dengan username baru.

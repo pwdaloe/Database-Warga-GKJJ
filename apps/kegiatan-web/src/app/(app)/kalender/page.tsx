@@ -70,7 +70,7 @@ export default function HalamanKalender() {
           <Tombol varian="sekunder" onClick={() => pindah(-1)} aria-label="Bulan sebelumnya"><ChevronLeft size={18} /></Tombol>
           <div className="text-center">
             <p className="text-base font-semibold text-marine-900 sm:text-lg">{NAMA_BULAN[ym.bulan - 1]} {ym.tahun}</p>
-            <button type="button" onClick={keHariIni} className="text-xs text-marine-700 underline-offset-2 hover:underline">Ke hari ini</button>
+            <button type="button" onClick={keHariIni} className="min-h-[32px] px-3 text-xs text-marine-700 underline-offset-2 hover:underline">Ke hari ini</button>
           </div>
           <Tombol varian="sekunder" onClick={() => pindah(1)} aria-label="Bulan berikutnya"><ChevronRight size={18} /></Tombol>
         </div>

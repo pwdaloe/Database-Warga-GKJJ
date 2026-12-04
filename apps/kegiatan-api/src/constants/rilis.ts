@@ -15,6 +15,17 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.11.0',
+    tanggal: '2026-12-05',
+    judul: 'Jadwal ibadah dan kebaktian per ruangan',
+    perubahan: [
+      { jenis: 'BARU', teks: 'Menu Jadwal: tampilan pekan per hari atau per ruangan, berisi kebaktian dan kegiatan berjam, lengkap dengan penanda tahun gerejawi pada hari yang sama.' },
+      { jenis: 'BARU', teks: 'Jadwal rutin mingguan: Ibadah Pagi 06.30, Siang 09.00, Sore 17.00 (Ruang Ibadah), serta Kebaktian Anak, Pra Remaja, Remaja, dan Pemuda. Dapat diubah atau ditambah sekretariat dan kepala kantor.' },
+      { jenis: 'BARU', teks: 'Tombol "Buat jadwal" menyusun satu kebaktian untuk setiap tanggal dalam setahun. Aman diulang: yang sudah ada tidak diubah, dan yang bentrok dilewati serta dilaporkan.' },
+      { jenis: 'BARU', teks: 'Bentrok ruangan dicegah: dua kegiatan di ruangan dan tanggal yang sama tidak boleh beririsan jam. Kegiatan dapat dibatalkan, dipulihkan, atau dilaksanakan di luar gereja.' },
+    ],
+  },
+  {
     versi: '0.10.0',
     tanggal: '2026-12-04',
     judul: 'Kalender kegiatan: tahun gerejawi 2027',

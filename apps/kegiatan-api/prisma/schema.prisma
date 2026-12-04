@@ -172,6 +172,8 @@ model Unit {
   pengguna    Pengguna[]
   programs    ProgramKerja[]
   program2026 Program2026[]
+  jadwalRutin JadwalRutin[]
+  pelaksanaan Pelaksanaan[]
 
   @@map("unit")
 }
@@ -319,6 +321,9 @@ model Ruangan {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
+  jadwalRutin JadwalRutin[]
+  pelaksanaan Pelaksanaan[]
+
   @@map("ruangan")
 }
 
@@ -421,6 +426,80 @@ model TemaBulan {
 
   @@index([tahun, bulan])
   @@map("tema_bulan")
+}
+
+// ── Jadwal ibadah/kebaktian (lapisan pelaksanaan berjam) ─────
+// JadwalRutin = templat mingguan. Pelaksanaan = SATU BARIS PER KEBAKTIAN PER TANGGAL (dibuat dari templat atau diketik manual),
+// karena kehadiran, persembahan, dan petugas kelak melekat pada satu kebaktian di satu tanggal.
+// Jam disimpan sebagai menit sejak tengah malam (0..1440). Bentrok hanya diperiksa untuk ruangan yang sama pada tanggal yang sama.
+enum JenisJadwalRutin {
+  IBADAH_UMUM
+  IBADAH_KATEGORIAL
+  LAINNYA
+
+  @@map("jenis_jadwal_rutin_enum")
+}
+
+enum StatusPelaksanaan {
+  TERKONFIRMASI
+  TENTATIF
+  DIBATALKAN
+
+  @@map("status_pelaksanaan_enum")
+}
+
+model JadwalRutin {
+  id            Int              @id @default(autoincrement())
+  kode          String           @unique @db.VarChar(50)
+  nama          String           @db.VarChar(120)
+  jenis         JenisJadwalRutin
+  hari          Int // 0 = Minggu ... 6 = Sabtu
+  mulaiMenit    Int              @map("mulai_menit")
+  durasiMenit   Int              @map("durasi_menit")
+  ruanganId     Int              @map("ruangan_id")
+  unitId        Int?             @map("unit_id")
+  berlakuDari   DateTime         @map("berlaku_dari") @db.Date
+  berlakuSampai DateTime?        @map("berlaku_sampai") @db.Date
+  urutan        Int              @default(0)
+  aktif         Boolean          @default(true)
+  dibuatOleh    Int?             @map("dibuat_oleh")
+  diubahOleh    Int?             @map("diubah_oleh")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  ruangan     Ruangan       @relation(fields: [ruanganId], references: [id])
+  unit        Unit?         @relation(fields: [unitId], references: [id])
+  pelaksanaan Pelaksanaan[]
+
+  @@map("jadwal_rutin")
+}
+
+model Pelaksanaan {
+  id            Int               @id @default(autoincrement())
+  jadwalRutinId Int?              @map("jadwal_rutin_id")
+  tanggal       DateTime          @db.Date
+  mulaiMenit    Int               @map("mulai_menit")
+  selesaiMenit  Int               @map("selesai_menit")
+  nama          String            @db.VarChar(200)
+  ruanganId     Int?              @map("ruangan_id") // kosong bila dilaksanakan di luar gereja (isi tempatLain)
+  tempatLain    String?           @map("tempat_lain") @db.VarChar(200)
+  unitId        Int?              @map("unit_id")
+  status        StatusPelaksanaan @default(TERKONFIRMASI)
+  diubahManual  Boolean           @default(false) @map("diubah_manual")
+  keterangan    String?           @db.Text
+  dibuatOleh    Int?              @map("dibuat_oleh")
+  diubahOleh    Int?              @map("diubah_oleh")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+
+  jadwalRutin JadwalRutin? @relation(fields: [jadwalRutinId], references: [id])
+  ruangan     Ruangan?     @relation(fields: [ruanganId], references: [id])
+  unit        Unit?        @relation(fields: [unitId], references: [id])
+
+  @@unique([jadwalRutinId, tanggal])
+  @@index([tanggal])
+  @@index([ruanganId, tanggal])
+  @@map("pelaksanaan")
 }
 
 // Baseline evaluasi program 2026 (Matriks Evaluasi Program UPK): rujukan "lanjutan atau baru".

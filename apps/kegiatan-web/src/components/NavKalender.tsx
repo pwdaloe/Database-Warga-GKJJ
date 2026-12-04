@@ -2,8 +2,8 @@ import clsx from 'clsx'
 import Link from 'next/link'
 
 /** Tab antar halaman kalender dan master ruangan. */
-export function NavKalender({ aktif }: { aktif: 'kalender' | 'ruangan' }) {
-  const t = [{ k: 'kalender', l: 'Kalender', h: '/kalender' }, { k: 'ruangan', l: 'Ruangan', h: '/ruangan' }] as const
+export function NavKalender({ aktif }: { aktif: 'kalender' | 'jadwal' | 'ruangan' }) {
+  const t = [{ k: 'kalender', l: 'Kalender', h: '/kalender' }, { k: 'jadwal', l: 'Jadwal', h: '/jadwal' }, { k: 'ruangan', l: 'Ruangan', h: '/ruangan' }] as const
   return (
     <div role="tablist" className="flex w-max gap-1 rounded-xl bg-gray-100 p-1">
       {t.map((x) => (
