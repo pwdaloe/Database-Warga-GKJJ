@@ -1,0 +1,22 @@
+import type { Acara, Beranda, DataKalender } from './tipe'
+
+/**
+ * Pembacaan data publik dari kegiatan-api di sisi server. Gagal (API mati, lambat, atau galat) mengembalikan null,
+ * dan halaman menampilkan pemberitahuan ramah, bukan halaman galat: portal tidak boleh ikut mati bila API bermasalah.
+ */
+const BASE = (process.env['KEGIATAN_API_URL'] ?? 'http://127.0.0.1:4200').replace(/\/$/, '')
+const DETIK_CACHE = 60
+
+async function ambil<T>(jalur: string): Promise<T | null> {
+  try {
+    const res = await fetch(`${BASE}/api/publik${jalur}`, { next: { revalidate: DETIK_CACHE }, signal: AbortSignal.timeout(5000) })
+    if (!res.ok) return null
+    return ((await res.json()) as { data: T }).data
+  } catch {
+    return null
+  }
+}
+
+export const ambilBeranda = (): Promise<Beranda | null> => ambil<Beranda>('/beranda')
+export const ambilJadwal = (dari: string, sampai: string): Promise<Acara[] | null> => ambil<Acara[]>(`/jadwal?dari=${dari}&sampai=${sampai}`)
+export const ambilKalender = (dari: string, sampai: string): Promise<DataKalender | null> => ambil<DataKalender>(`/kalender?dari=${dari}&sampai=${sampai}`)

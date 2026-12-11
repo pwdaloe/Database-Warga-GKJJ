@@ -114,7 +114,8 @@ publikRouter.get('/kalender', async (req, res) => {
 
 // ── Beranda ──────────────────────────────────────────────────
 
-const BATAS_HARI_IBADAH = 21
+// Cukup jauh agar beranda tidak kosong pada jeda tahun (jadwal tahun baru baru ada setelah "Buat jadwal"), tetapi tetap kecil (±9 pekan).
+const BATAS_HARI_IBADAH = 63
 const BATAS_KEGIATAN = 6
 const BATAS_PENANDA = 6
 
