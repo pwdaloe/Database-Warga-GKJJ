@@ -12,7 +12,7 @@ module.exports = {
       instances: 1,
       autorestart: true,
       watch: false,
-      max_memory_restart: '300M',
+      max_memory_restart: '400M', // dinaikkan dari 300M (11 Des 2026): terukur 239 MB di produksi, sisa ruang tipis
       env: { NODE_ENV: 'production', PORT: 4200 },
       error_file: '/var/log/pm2/gkjj-kegiatan-api-error.log',
       out_file: '/var/log/pm2/gkjj-kegiatan-api-out.log',
