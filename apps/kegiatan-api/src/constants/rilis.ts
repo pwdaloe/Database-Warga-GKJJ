@@ -15,6 +15,15 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.12.0',
+    tanggal: '2026-12-11',
+    judul: 'Landasan portal jemaat: siapa yang dapat melihat',
+    perubahan: [
+      { jenis: 'BARU', teks: 'Setiap penanda kalender dan kegiatan berjam kini punya pilihan "Siapa yang dapat melihat": Publik (akan tampil di portal jemaat my.gkjjakarta.org) atau Internal (hanya pengurus, mis. rapat majelis). Semua data yang sudah ada otomatis Publik; ubah ke Internal untuk yang tidak boleh tayang.' },
+      { jenis: 'BARU', teks: 'Layanan baca-saja untuk portal jemaat: beranda (ibadah berikutnya, kegiatan terdekat), jadwal, kalender, dan langganan kalender (ICS). Hanya memuat data Publik dan tidak memuat keterangan, anggaran, atau data pengurus. Kegiatan yang dibatalkan tetap tampil dengan status Dibatalkan, tanggal tentatif diberi label.' },
+    ],
+  },
+  {
     versi: '0.11.0',
     tanggal: '2026-12-05',
     judul: 'Jadwal ibadah dan kebaktian per ruangan',

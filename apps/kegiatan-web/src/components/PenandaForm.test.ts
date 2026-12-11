@@ -27,7 +27,7 @@ describe('formulir penanda', () => {
   })
 
   it('rentang satu hari tampil sebagai selesai kosong saat diubah', () => {
-    const p: PenandaKalender = { id: 1, kode: 'x', mulai: '2027-05-07', selesai: '2027-05-07', nama: 'n', keterangan: null, statusTanggal: 'TERKONFIRMASI', sumber: 'DOKUMEN', kategori: ref.kategori[0]!, subkategori: ref.subkategori[0]!, warna: ref.warna[0]! }
+    const p: PenandaKalender = { id: 1, kode: 'x', mulai: '2027-05-07', selesai: '2027-05-07', nama: 'n', keterangan: null, statusTanggal: 'TERKONFIRMASI', sumber: 'DOKUMEN', visibilitas: 'PUBLIK', kategori: ref.kategori[0]!, subkategori: ref.subkategori[0]!, warna: ref.warna[0]! }
     expect(formDariPenanda(p)).toMatchObject({ selesai: '', warnaId: '3' })
     expect(formDariPenanda({ ...p, selesai: '2027-05-15' }).selesai).toBe('2027-05-15')
   })

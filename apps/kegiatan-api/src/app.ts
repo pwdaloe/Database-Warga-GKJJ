@@ -18,6 +18,7 @@ import { versiRouter } from './routes/versi.js'
 import { ruanganRouter } from './routes/ruangan.js'
 import { kalenderRouter } from './routes/kalender.js'
 import { jadwalRouter } from './routes/jadwal.js'
+import { publikRouter } from './routes/publik.js'
 
 const app = express()
 
@@ -38,6 +39,7 @@ app.get('/health', (_req, res) => {
 
 app.use('/api/auth', authRouter)
 app.use('/api/versi', versiRouter) // publik: dipakai halaman login dan footer
+app.use('/api/publik', publikRouter) // publik baca-saja untuk portal jemaat: hanya data berstatus Publik, daftar putih field
 
 // Semua route di bawah memerlukan login; akun ber-password sementara hanya boleh mengganti password.
 app.use('/api', authenticate, blokirBilaWajibGanti)

@@ -198,6 +198,14 @@ describe('pelaksanaan: menulis', () => {
     expect(prisma.pelaksanaan.update.mock.calls[0][0].data).toMatchObject({ status: 'DIBATALKAN', diubahManual: true, keterangan: 'Digabung' })
   })
 
+  it('visibilitas: tidak dikirim saat mengubah → tidak ditimpa (kegiatan Internal tidak jadi Publik); dikirim → disimpan', async () => {
+    await request(app).put('/api/jadwal/7').set(as('ADMIN')).send({ ...badanPel })
+    expect(prisma.pelaksanaan.update.mock.calls[0][0].data).not.toHaveProperty('visibilitas')
+    await request(app).put('/api/jadwal/7').set(as('ADMIN')).send({ ...badanPel, visibilitas: 'INTERNAL' })
+    expect(prisma.pelaksanaan.update.mock.calls[1][0].data.visibilitas).toBe('INTERNAL')
+    expect((await request(app).put('/api/jadwal/7').set(as('ADMIN')).send({ ...badanPel, visibilitas: 'RAHASIA' })).status).toBe(400)
+  })
+
   it('mengubah jam: pemeriksaan bentrok mengecualikan dirinya sendiri', async () => {
     await request(app).put('/api/jadwal/7').set(as('ADMIN')).send({ ...badanPel })
     expect(prisma.pelaksanaan.findFirst.mock.calls[0][0].where.NOT).toEqual({ id: 7 })

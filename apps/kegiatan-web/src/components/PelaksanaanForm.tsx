@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { pesanGalat } from '@/lib/api'
 import { type FormPelaksanaan, LUAR_GEREJA, kePermintaanPelaksanaan } from '@/lib/jadwal'
 import type { Ruangan, UnitRingkas } from '@/lib/tipe'
+import { PilihVisibilitas } from '@/components/PilihVisibilitas'
 import { Bidang, Input, Kartu, Pemberitahuan, Select, Textarea, Tombol } from '@/components/ui'
 
 /** Formulir kegiatan berjam (kebaktian atau kegiatan lain). Bentrok ruang ditolak server dan pesannya ditampilkan di sini. */
@@ -42,6 +43,7 @@ export function PelaksanaanForm({ judul, awal, ruangan, unit, simpan, batal }: {
           <Bidang label="Penyelenggara (unit)" petunjuk="Opsional."><Select value={f.unitId} onChange={(e) => ubah('unitId', e.target.value)}><option value="">Tidak dicantumkan</option>{unit.map((u) => <option key={u.id} value={u.id}>{u.nama}</option>)}</Select></Bidang>
           <Bidang label="Status"><Select value={f.status} onChange={(e) => ubah('status', e.target.value as FormPelaksanaan['status'])}><option value="TERKONFIRMASI">Terkonfirmasi</option><option value="TENTATIF">Tentatif</option><option value="DIBATALKAN">Dibatalkan</option></Select></Bidang>
         </div>
+        <PilihVisibilitas nilai={f.visibilitas} ubah={(v) => ubah('visibilitas', v)} />
         <Bidang label="Keterangan"><Textarea value={f.keterangan} onChange={(e) => ubah('keterangan', e.target.value)} maxLength={3000} /></Bidang>
         {galat && <Pemberitahuan nada="merah">{galat}</Pemberitahuan>}
         <div className="flex gap-2"><Tombol type="submit" sibuk={sibuk}>Simpan</Tombol><Tombol type="button" varian="hantu" onClick={batal}>Batal</Tombol></div>

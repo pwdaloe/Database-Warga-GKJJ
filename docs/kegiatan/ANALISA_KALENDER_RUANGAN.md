@@ -206,3 +206,11 @@ Konsekuensi untuk model: tema ibadah berasal dari penanda pada tanggal yang sama
 - Jam disimpan sebagai menit sejak tengah malam; tanggal bertipe DATE. Rentang bentrok setengah terbuka `[mulai, selesai)`.
 - Bentrok dijaga di service dalam transaksi dengan `pg_advisory_xact_lock(7001, ruanganId)`, bukan exclusion constraint (butuh `btree_gist` dan hak superuser). Kunci ini cukup selama semua penulisan lewat API; penulisan langsung ke database melewatinya.
 - Pembuatan jadwal: kandidat yang bentrok dilewati dan dilaporkan dengan alasan; baris yang sudah ada (apa pun statusnya) tidak disentuh. Ini dasar penggabungan ibadah di A3 (membatalkan baris sumber, membuat baris gabungan).
+
+## Pembaruan 11 Des 2026: landasan portal (v0.12.0, lokal)
+- Kolom `visibilitas` (PUBLIK / MASUK / INTERNAL, default PUBLIK) pada `PenandaKalender` dan `Pelaksanaan`; pilihan di formulir (Publik/Internal). Mengubah data tanpa mengirim kolom ini tidak menimpa nilainya.
+- Endpoint publik di `kegiatan-api`: `GET /api/publik/beranda`, `/jadwal?dari&sampai`, `/kalender?dari&sampai`, `/kalender.ics`. Daftar putih field (dikunci `tests/routes/publik.route.test.ts`), hanya PUBLIK, cache 60 dtk, batas laju 120/menit/IP, CORS terbuka (GET).
+- Default yang dipakai (usulan 5 Des, belum dibantah): penanda manual default Publik; tanggal tentatif tampil berlabel `tentatif: true`; dibatalkan tetap tampil; `keterangan` belum tayang (menunggu `deskripsiPublik`).
+- Pemasangan: kolom berdefault, aman untuk `db push` biasa (tanpa SQL manual).
+- Berikut: `apps/portal` (Sprint 14) membaca endpoint ini.
+

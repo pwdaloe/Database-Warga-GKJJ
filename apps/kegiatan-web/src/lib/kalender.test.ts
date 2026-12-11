@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { geserBulan, hariIniWib, kisiBulan, padaHari, rentangKisi, rentangTeks, tanggalPanjang } from './kalender'
 import type { PenandaKalender } from './tipe'
 
-const p = (mulai: string, selesai: string): PenandaKalender => ({ id: 1, kode: 'x', mulai, selesai, nama: 'n', keterangan: null, statusTanggal: 'TERKONFIRMASI', sumber: 'MANUAL', kategori: { id: 1, kode: 'k', label: 'K' }, subkategori: { id: 1, kode: 's', label: 'S' }, warna: null })
+const p = (mulai: string, selesai: string): PenandaKalender => ({ id: 1, kode: 'x', mulai, selesai, nama: 'n', keterangan: null, statusTanggal: 'TERKONFIRMASI', sumber: 'MANUAL', visibilitas: 'PUBLIK', kategori: { id: 1, kode: 'k', label: 'K' }, subkategori: { id: 1, kode: 's', label: 'S' }, warna: null })
 
 describe('kalender: kisi bulan', () => {
   it('Februari 2027 mulai Senin: pekan pertama diawali Minggu 31 Jan, 5 pekan', () => {

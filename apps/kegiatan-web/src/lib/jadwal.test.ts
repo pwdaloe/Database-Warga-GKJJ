@@ -20,7 +20,7 @@ describe('jadwal: pekan', () => {
   })
 })
 
-const pel: Pelaksanaan = { id: 1, jadwalRutinId: 3, tanggal: '2027-01-03', jamMulai: '06:30', jamSelesai: '08:00', nama: 'Ibadah Pagi', ruangan: { id: 1, nama: 'Ruang Ibadah' }, tempatLain: null, unit: null, status: 'TERKONFIRMASI', diubahManual: false, keterangan: null }
+const pel: Pelaksanaan = { id: 1, jadwalRutinId: 3, tanggal: '2027-01-03', jamMulai: '06:30', jamSelesai: '08:00', nama: 'Ibadah Pagi', ruangan: { id: 1, nama: 'Ruang Ibadah' }, tempatLain: null, unit: null, status: 'TERKONFIRMASI', diubahManual: false, keterangan: null, visibilitas: 'PUBLIK' }
 
 describe('jadwal: formulir kegiatan berjam', () => {
   const sah = { ...formPelaksanaanBaru('2027-01-10', '1'), nama: ' Rapat Majelis ', jamMulai: '19:00', jamSelesai: '21:00' }
@@ -52,5 +52,14 @@ describe('jadwal: formulir jadwal rutin', () => {
   })
   it.each([['tanpa ruangan', { ruanganId: '' }], ['durasi 5 menit', { durasiMenit: '5' }], ['durasi pecahan', { durasiMenit: '60,5' }], ['melewati tengah malam', { jamMulai: '23:30', durasiMenit: '60' }], ['berlaku sampai sebelum dari', { berlakuSampai: '2026-12-31' }], ['tanpa jam', { jamMulai: '' }]])('menolak %s', (_n, ubah) => {
     expect(kePermintaanRutin({ ...sah, ...ubah }, 0)).toHaveProperty('galat')
+  })
+})
+
+describe('jadwal: visibilitas', () => {
+  it('formulir baru Publik; kegiatan Internal tetap Internal saat diubah dan dikirim ke server', () => {
+    expect(formPelaksanaanBaru('2027-01-10', '1').visibilitas).toBe('PUBLIK')
+    const f = { ...formDariPelaksanaan({ ...pel, visibilitas: 'INTERNAL' }) }
+    const r = kePermintaanPelaksanaan(f)
+    expect('body' in r && r.body.visibilitas).toBe('INTERNAL')
   })
 })

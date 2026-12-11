@@ -249,6 +249,7 @@ export interface Ruangan {
   aktif: boolean
 }
 
+export type Visibilitas = 'PUBLIK' | 'MASUK' | 'INTERNAL'
 export interface RefKalender { id: number; kode: string; label: string }
 export interface WarnaKalender extends RefKalender { hex: string }
 export interface PenandaKalender {
@@ -260,6 +261,7 @@ export interface PenandaKalender {
   keterangan: string | null
   statusTanggal: 'TERKONFIRMASI' | 'TENTATIF'
   sumber: 'DOKUMEN' | 'TURUNAN' | 'MANUAL'
+  visibilitas: Visibilitas
   kategori: RefKalender
   subkategori: RefKalender
   warna: WarnaKalender | null
@@ -282,6 +284,7 @@ export interface Pelaksanaan {
   status: StatusPelaksanaan
   diubahManual: boolean
   keterangan: string | null
+  visibilitas: Visibilitas
 }
 export interface JadwalRutin {
   id: number

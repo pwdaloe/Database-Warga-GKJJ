@@ -135,3 +135,13 @@ describe('kalender: menulis', () => {
     expect((await request(app).delete('/api/kalender/penanda/abc').set(as('ADMIN'))).status).toBe(400)
   })
 })
+
+describe('kalender: visibilitas penanda', () => {
+  it('tidak dikirim saat mengubah → tidak ditimpa; dikirim → disimpan; nilai asing → 400', async () => {
+    await request(app).put('/api/kalender/penanda/7').set(as('SEKRETARIAT')).send(badanPenanda)
+    expect(prisma.penandaKalender.update.mock.calls[0][0].data).not.toHaveProperty('visibilitas')
+    await request(app).put('/api/kalender/penanda/7').set(as('SEKRETARIAT')).send({ ...badanPenanda, visibilitas: 'INTERNAL' })
+    expect(prisma.penandaKalender.update.mock.calls[1][0].data.visibilitas).toBe('INTERNAL')
+    expect((await request(app).post('/api/kalender/penanda').set(as('SEKRETARIAT')).send({ ...badanPenanda, visibilitas: 'RAHASIA' })).status).toBe(400)
+  })
+})

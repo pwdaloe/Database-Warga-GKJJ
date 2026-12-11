@@ -330,6 +330,15 @@ model Ruangan {
 // ── Kalender kegiatan (lapisan penanda) ──────────────────────
 // Penanda = tahun gerejawi, kegiatan PGI/Sinode, dan agenda GKJ Jakarta bertanggal tanpa jam. Tidak memakai ruang, tidak diperiksa bentrok.
 // Tanggal seharian bertipe DATE (bukan timestamp) agar tidak bergeser oleh zona waktu. Lihat docs/kegiatan/ANALISA_KALENDER_RUANGAN.md.
+// Siapa yang boleh melihat penanda/kegiatan di luar aplikasi. PUBLIK = portal `my` tanpa login; MASUK = hanya warga yang login (disiapkan, belum dipakai portal); INTERNAL = hanya pengguna aplikasi Kegiatan.
+enum Visibilitas {
+  PUBLIK
+  MASUK
+  INTERNAL
+
+  @@map("visibilitas_enum")
+}
+
 enum SumberPenanda {
   DOKUMEN // tertulis di dokumen sumber
   TURUNAN // dihitung dari rangkaian; perlu dikonfirmasi
@@ -395,6 +404,7 @@ model PenandaKalender {
   warnaId        Int?          @map("warna_id")
   statusTanggal  StatusTanggal @default(TERKONFIRMASI) @map("status_tanggal")
   sumber         SumberPenanda @default(MANUAL)
+  visibilitas    Visibilitas   @default(PUBLIK)
   dibuatOleh     Int?          @map("dibuat_oleh")
   diubahOleh     Int?          @map("diubah_oleh")
   createdAt      DateTime      @default(now()) @map("created_at")
@@ -486,6 +496,7 @@ model Pelaksanaan {
   unitId        Int?              @map("unit_id")
   status        StatusPelaksanaan @default(TERKONFIRMASI)
   diubahManual  Boolean           @default(false) @map("diubah_manual")
+  visibilitas   Visibilitas       @default(PUBLIK)
   keterangan    String?           @db.Text
   dibuatOleh    Int?              @map("dibuat_oleh")
   diubahOleh    Int?              @map("diubah_oleh")
@@ -498,6 +509,7 @@ model Pelaksanaan {
 
   @@unique([jadwalRutinId, tanggal])
   @@index([tanggal])
+  @@index([visibilitas, tanggal])
   @@index([ruanganId, tanggal])
   @@map("pelaksanaan")
 }

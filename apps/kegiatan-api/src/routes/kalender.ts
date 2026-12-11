@@ -31,7 +31,7 @@ const kodeManual = (awalan: string): string => `${awalan}-${Date.now().toString(
 const penandaInclude = { kategori: true, subkategori: true, warna: true } as const
 type PenandaDb = {
   id: number; kode: string; tanggalMulai: Date; tanggalSelesai: Date; nama: string; keterangan: string | null
-  statusTanggal: string; sumber: string
+  statusTanggal: string; sumber: string; visibilitas: string
   kategori: { id: number; kode: string; label: string }
   subkategori: { id: number; kode: string; label: string }
   warna: { id: number; kode: string; label: string; hex: string } | null
@@ -39,7 +39,7 @@ type PenandaDb = {
 const ringkasRef = (r: { id: number; kode: string; label: string }) => ({ id: r.id, kode: r.kode, label: r.label })
 const keJson = (p: PenandaDb) => ({
   id: p.id, kode: p.kode, mulai: keIso(p.tanggalMulai), selesai: keIso(p.tanggalSelesai), nama: p.nama, keterangan: p.keterangan,
-  statusTanggal: p.statusTanggal, sumber: p.sumber,
+  statusTanggal: p.statusTanggal, sumber: p.sumber, visibilitas: p.visibilitas,
   kategori: ringkasRef(p.kategori), subkategori: ringkasRef(p.subkategori),
   warna: p.warna ? { ...ringkasRef(p.warna), hex: p.warna.hex } : null,
 })
@@ -92,6 +92,8 @@ const penandaSchema = z
     subkategoriId: z.number().int().positive(),
     warnaId: z.number().int().positive().nullish(),
     statusTanggal: z.enum(['TERKONFIRMASI', 'TENTATIF']).default('TERKONFIRMASI'),
+    // Tanpa default: mengubah penanda tanpa mengirim kolom ini tidak boleh mengembalikannya ke Publik. Saat membuat, default basis data (Publik) berlaku.
+    visibilitas: z.enum(['PUBLIK', 'MASUK', 'INTERNAL']).optional(),
   })
   .refine((d) => !d.selesai || d.selesai >= d.mulai, { message: 'Tanggal selesai tidak boleh sebelum tanggal mulai', path: ['selesai'] })
 
@@ -115,6 +117,7 @@ const dataPenanda = (d: z.infer<typeof penandaSchema>) => ({
   subkategoriId: d.subkategoriId,
   warnaId: d.warnaId ?? null,
   statusTanggal: d.statusTanggal,
+  ...(d.visibilitas ? { visibilitas: d.visibilitas } : {}),
 })
 
 kalenderRouter.post('/penanda', kelola, async (req, res) => {

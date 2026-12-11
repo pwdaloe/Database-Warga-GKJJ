@@ -1,4 +1,4 @@
-import type { JadwalRutin, Pelaksanaan } from './tipe'
+import type { JadwalRutin, Pelaksanaan, Visibilitas } from './tipe'
 import { NAMA_BULAN } from './kalender'
 
 export const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const
@@ -27,12 +27,12 @@ export const tempatTeks = (p: Pick<Pelaksanaan, 'ruangan' | 'tempatLain'>): stri
 
 // ── Formulir kegiatan berjam ─────────────────────────────────
 
-export interface FormPelaksanaan { nama: string; tanggal: string; jamMulai: string; jamSelesai: string; ruanganId: string; tempatLain: string; unitId: string; status: 'TERKONFIRMASI' | 'TENTATIF' | 'DIBATALKAN'; keterangan: string }
+export interface FormPelaksanaan { nama: string; tanggal: string; jamMulai: string; jamSelesai: string; ruanganId: string; tempatLain: string; unitId: string; status: 'TERKONFIRMASI' | 'TENTATIF' | 'DIBATALKAN'; keterangan: string; visibilitas: Visibilitas }
 export const LUAR_GEREJA = 'luar'
 
-export const formPelaksanaanBaru = (tanggal: string, ruanganId = ''): FormPelaksanaan => ({ nama: '', tanggal, jamMulai: '', jamSelesai: '', ruanganId, tempatLain: '', unitId: '', status: 'TERKONFIRMASI', keterangan: '' })
+export const formPelaksanaanBaru = (tanggal: string, ruanganId = ''): FormPelaksanaan => ({ nama: '', tanggal, jamMulai: '', jamSelesai: '', ruanganId, tempatLain: '', unitId: '', status: 'TERKONFIRMASI', keterangan: '', visibilitas: 'PUBLIK' })
 export const formDariPelaksanaan = (p: Pelaksanaan): FormPelaksanaan => ({
-  nama: p.nama, tanggal: p.tanggal, jamMulai: p.jamMulai, jamSelesai: p.jamSelesai, ruanganId: p.ruangan ? String(p.ruangan.id) : LUAR_GEREJA, tempatLain: p.tempatLain ?? '', unitId: p.unit ? String(p.unit.id) : '', status: p.status, keterangan: p.keterangan ?? '',
+  nama: p.nama, tanggal: p.tanggal, jamMulai: p.jamMulai, jamSelesai: p.jamSelesai, ruanganId: p.ruangan ? String(p.ruangan.id) : LUAR_GEREJA, tempatLain: p.tempatLain ?? '', unitId: p.unit ? String(p.unit.id) : '', status: p.status, keterangan: p.keterangan ?? '', visibilitas: p.visibilitas,
 })
 
 export function kePermintaanPelaksanaan(f: FormPelaksanaan): { body: Record<string, unknown> } | { galat: string } {
@@ -42,7 +42,7 @@ export function kePermintaanPelaksanaan(f: FormPelaksanaan): { body: Record<stri
   if (f.jamSelesai <= f.jamMulai) return { galat: 'Jam selesai harus sesudah jam mulai.' }
   const luar = f.ruanganId === LUAR_GEREJA || f.ruanganId === ''
   if (luar && f.tempatLain.trim() === '') return { galat: 'Pilih ruangan, atau isi tempat di luar gereja.' }
-  return { body: { nama: f.nama.trim(), tanggal: f.tanggal, jamMulai: f.jamMulai, jamSelesai: f.jamSelesai, ruanganId: luar ? null : Number(f.ruanganId), tempatLain: luar ? f.tempatLain.trim() : null, unitId: f.unitId ? Number(f.unitId) : null, status: f.status, keterangan: f.keterangan.trim() } }
+  return { body: { nama: f.nama.trim(), tanggal: f.tanggal, jamMulai: f.jamMulai, jamSelesai: f.jamSelesai, ruanganId: luar ? null : Number(f.ruanganId), tempatLain: luar ? f.tempatLain.trim() : null, unitId: f.unitId ? Number(f.unitId) : null, status: f.status, keterangan: f.keterangan.trim(), visibilitas: f.visibilitas } }
 }
 
 // ── Formulir jadwal rutin ────────────────────────────────────

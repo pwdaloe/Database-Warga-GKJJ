@@ -44,6 +44,13 @@ Semua pengguna melihat; **admin, sekretariat, dan kepala kantor** mengelola.
 - Pemasangan di server: `db push` (tabel baru), `npm run db:seed` (menambah 7 templat jadwal rutin, idempoten), lalu buka Jadwal > Jadwal rutin > Buat jadwal 2027.
 - Belum ada: penggabungan ibadah (mis. Pagi dan Siang digabung 08.00) dan penyesuaian hari raya (fase A3), serta catatan kehadiran/persembahan/petugas (fase D).
 
+## Siapa yang dapat melihat (v0.12.0)
+Setiap penanda kalender dan kegiatan berjam punya pilihan **Siapa yang dapat melihat**: **Publik** (akan tampil di portal jemaat `my.gkjjakarta.org`) atau **Internal** (hanya pengguna aplikasi ini).
+- Semua data yang sudah ada **otomatis Publik**. Sebelum portal diluncurkan, periksa dan ubah ke **Internal** untuk rapat majelis, rapat pengurus, dan apa pun yang tidak boleh dibaca jemaat.
+- Yang tayang di portal hanya nama, tanggal, jam, tempat, penyelenggara, dan status. **Keterangan, anggaran, dan data pengurus tidak pernah tayang.**
+- Kegiatan **Dibatalkan** tetap tampil di portal dengan status Dibatalkan; tanggal **tentatif** diberi label.
+- Mengubah data lama tanpa menyentuh pilihan ini tidak mengubah visibilitasnya.
+
 ## Cara mengisi kalender dan jadwal (urutan kerja)
 Untuk admin, sekretariat, dan kepala kantor. Menu **Kalender** punya tiga tab: **Kalender** (penanda bertanggal), **Jadwal** (kegiatan berjam), dan **Ruangan**.
 

@@ -42,12 +42,12 @@ const ruanganRef = (r: { id: number; nama: string } | null) => (r ? { id: r.id, 
 const unitRef = (u: { id: number; kode: string; nama: string; singkatan: string | null } | null) => (u ? { id: u.id, kode: u.kode, nama: u.nama, singkatan: u.singkatan } : null)
 type PelaksanaanDb = {
   id: number; jadwalRutinId: number | null; tanggal: Date; mulaiMenit: number; selesaiMenit: number; nama: string; tempatLain: string | null
-  status: string; diubahManual: boolean; keterangan: string | null
+  status: string; diubahManual: boolean; keterangan: string | null; visibilitas: string
   ruangan: { id: number; nama: string } | null; unit: { id: number; kode: string; nama: string; singkatan: string | null } | null
 }
 const keJsonPelaksanaan = (p: PelaksanaanDb) => ({
   id: p.id, jadwalRutinId: p.jadwalRutinId, tanggal: keIso(p.tanggal), jamMulai: menitKeJam(p.mulaiMenit), jamSelesai: menitKeJam(p.selesaiMenit),
-  nama: p.nama, ruangan: ruanganRef(p.ruangan), tempatLain: p.tempatLain, unit: unitRef(p.unit), status: p.status, diubahManual: p.diubahManual, keterangan: p.keterangan,
+  nama: p.nama, ruangan: ruanganRef(p.ruangan), tempatLain: p.tempatLain, unit: unitRef(p.unit), status: p.status, diubahManual: p.diubahManual, keterangan: p.keterangan, visibilitas: p.visibilitas,
 })
 const pelaksanaanInclude = { ruangan: true, unit: true } as const
 
@@ -190,6 +190,8 @@ const pelaksanaanSchema = z
     unitId: z.number().int().positive().nullish(),
     status: z.enum(['TERKONFIRMASI', 'TENTATIF', 'DIBATALKAN']).default('TERKONFIRMASI'),
     keterangan: z.preprocess(kosongJadiNull, z.string().trim().max(3000).nullish()),
+    // Tanpa default agar PUT tidak mengembalikan kegiatan Internal ke Publik; saat membuat, default basis data (Publik) berlaku.
+    visibilitas: z.enum(['PUBLIK', 'MASUK', 'INTERNAL']).optional(),
   })
   .refine((d) => jamKeMenit(d.jamSelesai) > jamKeMenit(d.jamMulai), { message: 'Jam selesai harus sesudah jam mulai', path: ['jamSelesai'] })
   .refine((d) => !!d.ruanganId || !!d.tempatLain, { message: 'Pilih ruangan atau isi tempat di luar gereja', path: ['ruanganId'] })
@@ -198,6 +200,7 @@ type MasukanPelaksanaan = z.infer<typeof pelaksanaanSchema>
 const dataPelaksanaan = (d: MasukanPelaksanaan) => ({
   nama: d.nama, tanggal: keDate(d.tanggal), mulaiMenit: jamKeMenit(d.jamMulai), selesaiMenit: jamKeMenit(d.jamSelesai),
   ruanganId: d.ruanganId ?? null, tempatLain: d.ruanganId ? null : (d.tempatLain ?? null), unitId: d.unitId ?? null, status: d.status, keterangan: d.keterangan ?? null,
+  ...(d.visibilitas ? { visibilitas: d.visibilitas } : {}),
 })
 
 /** Menolak (409) bila ada kegiatan lain yang tidak dibatalkan di ruangan dan tanggal yang sama dengan jam beririsan. */
