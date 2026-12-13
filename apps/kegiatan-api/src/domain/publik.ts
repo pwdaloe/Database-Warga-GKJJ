@@ -33,7 +33,7 @@ export interface AcaraIcs {
   berjam?: { tanggal: string; mulaiMenit: number; selesaiMenit: number }
 }
 
-export const escapeIcs = (t: string): string => t.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\;').replace(/,/g, '\\,')
+export const escapeIcs = (t: string): string => t.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,')
 
 /** Lipat baris > 75 oktet (RFC 5545 3.1); sambungan diawali satu spasi. Memotong per karakter agar UTF-8 tidak terbelah. */
 export function lipatBaris(baris: string): string {

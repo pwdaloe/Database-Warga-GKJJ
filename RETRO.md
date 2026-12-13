@@ -3,6 +3,94 @@
 
 ---
 
+## [2026-12-13] — Retrospektif Kegiatan v0.9.0 – v0.13.0 dan Portal my v0.1.0 – v0.2.0 (4 – 13 Des 2026)
+
+**Project**: Database Warga GKJJ
+**Scope**: master ruangan dan kalender penanda 2027 (v0.9.0–0.10.0), jadwal ibadah dan kebaktian (v0.11.0), visibilitas dan endpoint publik (v0.12.0), `apps/portal` v0.1.0 (Beranda, Jadwal, Kalender) dan v0.2.0 (Info, siaran, pelayan firman), paket `markdown-aman`, kegiatan v0.13.0, deploy ke produksi, rencana Tahap A
+**Reviewed**: Minggu, 13 Desember 2026
+**Reviewed by**: Claude Code Retro Agent
+
+### 📊 Ringkasan Kuantitatif
+
+| Metric | Nilai |
+|--------|-------|
+| Commit sejak retro lalu | 10 (7 feat/chore/docs rilis; 0 fix/revert) |
+| Rilis | Kegiatan 5 (v0.9.0 … v0.13.0), Portal 2 (v0.1.0, v0.2.0) |
+| Pertumbuhan tes | API 346 → 581; web 72 → 118; portal 0 → 15; markdown-aman 13 |
+| Deploy ke produksi | 3 sesi (12–13 Des), semua lewat skrip dengan cadangan, tanpa pemulihan |
+| Perubahan skema | tabel `halaman_info`, kolom `visibilitas`, `pelayan`, `siaran` (aditif, berdefault) |
+| Rancangan dibangun lalu dibatalkan | 1 (unggah dokumen ke database) |
+| Instruksi ke user yang cacat | 4 (Nginx, izin `pg_dump`, asumsi Docker, `pg_restore` lama) |
+| Recurring blockers naik/dibuka kembali | 4 (3 eskalasi ≥3x) |
+| Skill gap terdeteksi | 5 |
+
+### 🔁 Pola Blocker Sistemik
+
+#### Dokumen pelacak tertinggal dari kode (CHANGELOG, LANJUTAN, learning_log) — **4x**, HIGH, eskalasi **belum dieksekusi**
+- Terjadi: Juli, Oktober, 27 Okt, 29 Nov, dan sekarang. CHANGELOG terakhir 30 Nov (backfill); v0.9.0–v0.13.0 dan portal v0.1–0.2 belum tercatat (7 rilis). `LANJUTAN.md` masih 29 Nov. README baru disusul hari ini.
+- **Root cause**: retro 29 Nov sudah menaikkannya ke HIGH dan "jadi task nyata", tetapi tindakannya hanya backfill sekali; pemicunya (daftar periksa rilis atau tes penjaga) tidak pernah dibuat. Eskalasi berhenti di rekomendasi.
+- **Skill yang perlu diupdate**: sprint.md/release.md (daftar periksa rilis wajib), pm.md (deteksi selisih `rilis.ts` vs CHANGELOG).
+- **Saran**: tes penjaga yang gagal bila versi `rilis.ts` terbaru tidak disebut di `LANJUTAN.md`; `/pm` melaporkan jumlah rilis tanpa entri.
+
+#### Panduan dan instruksi deploy yang belum diuji memuat cacat — **3x**, MED → **HIGH (eskalasi, dibuka kembali)**
+- Kali ini bentuknya instruksi ke user, bukan skrip: (1) `ganti-landing.sh` hanya membuang blok landing, langkah menyalin berkas Nginx portal tidak ada di panduan awal, sehingga sempat reload tanpa portal; (2) `pg_dump` oleh user `postgres` ke folder 700 milik root: *Permission denied*; (3) menyuruh `docker exec` padahal Postgres lokal Homebrew (tidak dicek dulu); (4) `grep` peka huruf besar-kecil memberi kesan portal gagal ("Ibadah berikutnya" vs "Ibadah Berikutnya").
+- **Root cause**: perintah ditulis dari ingatan akan kondisi mesin, tanpa memeriksa kondisi nyata dan tanpa menjalankan di lokal bila mungkin. Setiap cacat murah diperbaiki, tetapi memakan satu putaran dengan user.
+- **Skill yang perlu diupdate**: devops.md (bagian "Perintah untuk user").
+
+#### Salinan dump produksi tidak terbaca oleh klien lama — **2x**, LOW → MED (dibuka kembali)
+- `pg_restore` 15 tidak bisa membaca dump PG16; pelajaran yang sama sudah tercatat (resolved) di sesi sebelumnya, tetapi versi klien tidak dicek sebelum memberi perintah. `libpq@18` sebenarnya sudah terpasang.
+- **Saran**: cek versi klien sebelum memberi perintah restore, sebagai langkah baku di devops.md.
+
+#### Rilis yang membuka data ke publik tidak fail-closed — **1x**, **HIGH**, terbuka
+- Setelah deploy v0.12.0 semua data lama otomatis `PUBLIK`: rapat MPL dan nama peserta gladi pernikahan sempat terbaca di endpoint publik sampai user menutupnya (tinjau data baru bisa dilakukan setelah kolom ada). Sehari kemudian tiga entri baru (termasuk peneguhan pernikahan dengan nama pasangan) lolos karena default entri manual `PUBLIK`.
+- **Root cause**: default Publik diusulkan agar penanda kalender umum tidak hilang, dan diterima. Risikonya (kebocoran saat lupa memilih) diketahui tetapi mitigasinya hanya pengingat ke admin.
+- **Saran**: default Internal untuk entri manual (v0.13.1), dan skrip deploy fitur sejenis menutup data lama dahulu.
+
+### 🐛 Pola Git dan Proses
+
+- **0 commit fix/revert** sejak 29 Nov (kedua retro berturut-turut). Tiap rilis membawa tes dan `rilis.ts`; daftar putih field publik dikunci tes.
+- **Rancangan dibangun penuh lalu dibatalkan**: fitur unggah dokumen (API, web, portal, tes, uji browser) selesai sebelum contoh warta nyata dianalisis. Setelah contoh masuk, terlihat 80% isinya berulang (cukup halaman info) atau sensitif (tidak boleh publik), dan storage di database memang tidak diinginkan. Kerja dibuang sebelum commit, jadi tidak mengotori riwayat, tetapi memakan satu sesi besar.
+- **Dua kali pemadatan konteks dalam satu sesi panjang**, menambah risiko hilangnya detail. Titik lanjut ditulis ke memory pada tonggak besar, bukan terus-menerus.
+- **File sering berubah**: `routes/publik.ts` (3x; tiap fase portal menambah field), `PANDUAN_ADMIN.md`, `DEPLOY_PORTAL.md`, `PLATFORM.md`.
+- **Gesekan alat**: pager `psql` memotong keluaran, komentar `#` di baris yang sama dibaca zsh sebagai argumen, BSD `sed` menolak pola gabungan.
+
+### 🕳️ Gap Skill Coverage
+
+- **Perintah yang dijalankan user di server/laptop**: tidak ada standar (tanpa pager, tanpa komentar sebaris, cek lingkungan dulu, hasil yang diharapkan, rollback).
+- **Fitur yang membuka data ke publik**: tidak ada daftar periksa fail-closed di security.md/review.md/sprint.md.
+- **Analisis konten sebelum membangun fitur yang menampung konten pengguna**: tidak ada langkah di sprint.md.
+- **Deteksi drift dokumen**: pm.md tidak membandingkan `rilis.ts` dengan CHANGELOG.
+
+### ✅ Yang Berjalan Baik
+
+- Keputusan rancangan dibawa ke user dengan data (contoh warta dianalisis halaman per halaman; ekstraksi teks diuji nyata), dan rancangan diubah sebelum kode dikirim ke produksi.
+- Deploy bertahap dan bisa diverifikasi: cek kapasitas VPS lebih dulu (angka `free -m`), cadangan sebelum `db push`, verifikasi per langkah oleh user, noindex dipertahankan, rollback tertulis.
+- Privasi sebagai pagar: daftar putih field publik dengan tes kunci, Markdown tanpa HTML mentah, tautan hanya https, data pribadi (pernikahan, atestasi, pokok doa) sengaja tidak masuk portal.
+- Respons terhadap temuan di produksi cepat: data internal ditutup dengan SQL satu transaksi dan diverifikasi lewat endpoint publik.
+- Sampel kekeliruan diakui langsung dan diperbaiki (grep, izin dump), tanpa menyalahkan lingkungan.
+
+### 🔧 Kandidat Perbaikan Skill
+
+| Prioritas | Skill File | Masalah | Saran Perbaikan | Status |
+|-----------|-----------|---------|-----------------|--------|
+| HIGH | devops.md | Perintah untuk user tanpa standar (pager, komentar, izin, asumsi lingkungan, versi klien) | Bagian "Perintah untuk user" dengan daftar periksa | ⬜ pending |
+| HIGH | security.md / review.md / sprint.md | Rilis data publik tidak fail-closed | Daftar periksa "membuka data ke publik" | ⬜ pending |
+| HIGH | sprint.md / release.md | Eskalasi dokumen tertinggal belum dieksekusi | Daftar periksa rilis Kegiatan wajib + tes penjaga `LANJUTAN.md` | ⬜ pending |
+| MED | devops.md | Pemasangan Nginx domain baru tidak lengkap | Urutan baku + verifikasi dua jalur (loopback dan luar) | ⬜ pending |
+| MED | pm.md | Tidak mendeteksi selisih `rilis.ts` vs CHANGELOG | Langkah baru, laporkan sebagai blocker HIGH | ⬜ pending |
+| MED | sprint.md / qa.md | Konten pengguna dibangun sebelum dianalisis | Langkah "analisis konten" (contoh nyata, sensitivitas, storage) | ⬜ pending |
+| LOW | sprint.md | Detail hilang saat pemadatan konteks | Titik lanjut ditulis pada tiap tonggak | ⬜ pending |
+
+### 💡 Rekomendasi untuk Siklus Berikutnya
+
+1. **Eksekusi eskalasi dokumen sebagai task nyata, bukan catatan**: jalankan `/pm` (backfill CHANGELOG v0.9.0–v0.13.0 dan portal), perbarui `LANJUTAN.md`, dan tambah tes penjaga. Jangan menutup retro ini sebelum itu masuk daftar kerja.
+2. **Kerjakan v0.13.1** (default Internal untuk entri manual) sebelum Tahap A, dan ubah skrip/tahap deploy fitur serupa agar data lama ditutup dahulu.
+3. **Jalankan `/improve`** untuk tiga kandidat HIGH, terutama bagian "Perintah untuk user" di devops.md; semua cacat instruksi sesi ini akan tertutup olehnya.
+4. **Putuskan berkas yang belum di-commit** (`AGENTS.md`, `.claude/skills/`): commit atau `.gitignore`; sudah dua retro berturut-turut tertahan.
+5. **Sebelum membangun fitur konten Tahap B** (Renungan, Khotbah, Pengumuman), minta contoh nyata dan klasifikasikan sensitivitasnya lebih dulu.
+
+---
+
 ## [2026-11-29] — Retrospektif Kegiatan v0.4.0 – v0.8.0 (27 Okt – 29 Nov 2026)
 
 **Project**: Database Warga GKJJ

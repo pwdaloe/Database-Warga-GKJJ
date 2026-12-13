@@ -1,6 +1,6 @@
 {
   "project": "Database Warga GKJJ",
-  "last_updated": "2026-11-29",
+  "last_updated": "2026-12-13",
   "note": "Retro 2026-10-03 (pasca Sprint 7, di luar alur /sprint): 4 fix/feat import & logs (2026-07-10) ditemukan lewat uji data nyata meski coverage import.ts 91%; relokasi folder ~/Documents -> ~/Projects + bentrok port Redis 6379; DB lokal kosong setelah relokasi (pulih via restore dump). sprints/.current_sprint = 8, belum ada sprint_08.md.",
   "sprints": [
     {
@@ -189,6 +189,19 @@
       "tasks_done": null,
       "completion_pct": 100,
       "note": "v0.4.0 (3289e73) sampai v0.8.0 (5106c76), produksi 29 Nov. Tes API 188→346, web 27→72. Tanpa commit fix/revert. Backfill retro 2026-11-29."
+    },
+    {
+      "number": "v0.9–v0.13 + portal",
+      "name": "Kegiatan: ruangan, kalender, jadwal ibadah, visibilitas, info portal; portal my v0.1–v0.2",
+      "commit": "fbae382",
+      "status": "done",
+      "blockers_count": 6,
+      "high_severity_blockers": 2,
+      "fix_commits": 0,
+      "tasks_total": null,
+      "tasks_done": null,
+      "completion_pct": 100,
+      "note": "10 commit (4 Des - 13 Des). Produksi: kegiatan v0.13.0 (c4fc184), portal v0.2.0 live di my.gkjjakarta.org. Tes API 346->581, web 72->118, portal 0->15, markdown-aman 13. Tanpa commit fix/revert. Satu rancangan (unggah dokumen ke DB) dibangun penuh lalu dibatalkan."
     }
   ],
   "recurring_blockers": [
@@ -304,12 +317,12 @@
     },
     {
       "item": "Pekerjaan di luar alur /sprint tanpa entry CHANGELOG (15 commit batch ini; 4 commit pada retro sebelumnya)",
-      "occurrences": 3,
+      "occurrences": 4,
       "severity": "HIGH",
       "first_seen": "Pasca Sprint 7 (2026-07-10)",
-      "last_seen": "2026-11-29",
+      "last_seen": "2026-12-13",
       "resolved": false,
-      "note": "Naik ke eskalasi bila terjadi lagi (>=3x).",
+      "note": "CHANGELOG terakhir 30 Nov (backfill); kegiatan v0.9.0-v0.13.0 dan portal v0.1-0.2 belum tercatat; LANJUTAN.md masih 29 Nov. Eskalasi 29 Nov (jadi task nyata) belum dijalankan.",
       "root_cause": "Aturan CLAUDE.md hanya menjaga rilis.ts/versi; README, LANJUTAN, CHANGELOG, learning_log tidak dipaksa ikut. CHANGELOG Kegiatan berhenti di v0.4.0 (10 Nov); README tertinggal 5 rilis.",
       "action": "ESKALASI (>=3x): task nyata: /pm backfill CHANGELOG Kegiatan v0.4.1-v0.8.0 + daftar periksa rilis Kegiatan di release.md."
     },
@@ -368,11 +381,12 @@
     },
     {
       "item": "Analisis salinan dump produksi di Mac: pg_restore 15 tidak bisa membaca dump PG16 (butuh docker postgres:16), NIK terenkripsi tidak bisa didekripsi dengan kunci lokal (null-kan di salinan), dan migrasi baru harus diterapkan ke salinan; salinan harus dihapus setelah selesai",
-      "occurrences": 1,
-      "severity": "LOW",
+      "occurrences": 2,
+      "severity": "MED",
       "first_seen": "Maintenance 2026-10-07",
-      "last_seen": "Maintenance 2026-10-07",
-      "resolved": true
+      "last_seen": "2026-12-13",
+      "resolved": false,
+      "note": "Terulang: pg_restore 15 lokal vs dump PG16 (libpq@18 sudah terpasang); versi klien tidak dicek sebelum memberi perintah."
     },
     {
       "item": "Panduan deploy yang diberikan menyebut prisma migrate deploy padahal deploy/2-deploy.sh memakai prisma db push; dikoreksi setelah membaca skrip",
@@ -392,13 +406,14 @@
     },
     {
       "item": "Panduan/skrip deploy yang belum pernah dijalankan memuat cacat (panduan menyebut prisma migrate deploy padahal skrip memakai db push; pemeriksaan placeholder .env menolak berkas benar karena komentar templat memuat kata GANTI, dan panduan menjanjikan grep -c = 0)",
-      "occurrences": 2,
-      "severity": "MED",
+      "occurrences": 3,
+      "severity": "HIGH",
       "first_seen": "2026-10-07",
-      "last_seen": "2026-10-27",
-      "resolved": true,
+      "last_seen": "2026-12-13",
+      "resolved": false,
       "root_cause": "Perintah pemeriksaan di panduan tidak dijalankan terhadap templat sebelum diberikan ke pengguna.",
-      "resolution": "ffc5bd5 memperbaiki skrip dan templat; devops.md kini mewajibkan uji lokal panduan/skrip deploy baru."
+      "resolution": "ffc5bd5 memperbaiki skrip dan templat; devops.md kini mewajibkan uji lokal panduan/skrip deploy baru.",
+      "note": "Des 2026: instruksi ke user cacat 4x: langkah salin berkas Nginx tidak ada setelah ganti-landing.sh; pg_dump ke folder 700 root sebagai postgres (Permission denied); asumsi Postgres lokal di Docker padahal Homebrew; grep peka huruf besar-kecil. Eskalasi >=3x."
     },
     {
       "item": "Peran baru (LP4WG, Kepala Kantor, Ministerium) dan endpoint bidang ditambahkan ke Kegiatan tanpa tes baru; daftar peran lihat-semua diduplikasi di API (akses.ts) dan web (tipe.ts) tanpa tes sinkron",
@@ -432,11 +447,29 @@
     },
     {
       "item": "Berkas AGENTS.md, .claude/skills/, docs/ANALISA_AGENDA_JEMAAT.md belum di-commit lebih dari 6 minggu tanpa keputusan",
-      "occurrences": 1,
+      "occurrences": 2,
       "severity": "LOW",
       "first_seen": "2026-11-29",
-      "last_seen": "2026-11-29",
+      "last_seen": "2026-12-13",
       "resolved": false
+    },
+    {
+      "item": "Rilis yang membuka data ke publik tidak fail-closed: data lama otomatis Publik setelah deploy; entri baru default Publik (5 entri internal sempat terbuka 12 Des; 3 entri baru termasuk nama pernikahan lolos dalam sehari)",
+      "occurrences": 1,
+      "severity": "HIGH",
+      "first_seen": "2026-12-12",
+      "last_seen": "2026-12-13",
+      "resolved": false,
+      "action": "v0.13.1: default Internal untuk entri manual; skrip deploy fitur visibilitas menutup data lama dulu."
+    },
+    {
+      "item": "Fitur penanganan konten pengguna dibangun penuh sebelum contoh nyata dan sensitivitasnya dianalisis (unggah dokumen ke DB: API, web, portal, tes, uji browser, lalu dibatalkan)",
+      "occurrences": 1,
+      "severity": "MED",
+      "first_seen": "2026-12-13",
+      "last_seen": "2026-12-13",
+      "resolved": true,
+      "resolution": "Rancangan diganti Halaman Info + data terstruktur; kode unggah dihapus sebelum commit."
     }
   ],
   "skill_improvement_candidates": [
@@ -756,6 +789,55 @@
       "skill": "pm.md",
       "issue": "Versi Kegiatan tidak dilaporkan",
       "suggested_fix": "Baca versi tertinggi rilis.ts vs .deploy/kegiatan-version",
+      "priority": "LOW",
+      "applied": false
+    },
+    {
+      "skill": "devops.md",
+      "issue": "Tidak ada standar perintah yang dijalankan user di VPS/laptop: komentar # di baris perintah (zsh), pager psql memotong keluaran, izin folder/user postgres, grep peka huruf, asumsi lingkungan lokal tanpa cek (docker vs Homebrew, versi pg_restore vs dump)",
+      "suggested_fix": "Tambah bagian 'Perintah untuk user': satu perintah per blok tanpa komentar sebaris; psql -P pager=off; dump ditulis root lewat stdout; cek versi/port lokal dulu (pg_restore --version, lsof -iTCP:5432, docker ps -a); grep -i bila mencari teks dari kode; tiap blok memuat hasil yang diharapkan dan rollback",
+      "priority": "HIGH",
+      "applied": false
+    },
+    {
+      "skill": "devops.md",
+      "issue": "Panduan pemasangan Nginx domain baru tidak lengkap: ganti-landing.sh hanya membuang blok landing, tidak memasang berkas aplikasi; diagnosis jalur publik vs loopback baru ketemu setelah beberapa putaran",
+      "suggested_fix": "Tambah urutan baku (buang blok landing, salin berkas, symlink, nginx -t, reload) dan verifikasi dua jalur: curl --resolve ke 127.0.0.1 dan dari luar, bandingkan header khas aplikasi (mis. x-robots-tag)",
+      "priority": "MED",
+      "applied": false
+    },
+    {
+      "skill": "security.md / review.md / sprint.md",
+      "issue": "Rilis yang membuka data ke publik tidak fail-closed (lihat blocker 2026-12-12)",
+      "suggested_fix": "Daftar periksa 'membuka data ke publik': data lama default tertutup saat deploy lalu dibuka satu per satu; entri baru default tertutup; endpoint publik pakai daftar putih field dan tes yang mengunci field; tinjau data sebelum endpoint dapat diakses dari luar",
+      "priority": "HIGH",
+      "applied": false
+    },
+    {
+      "skill": "sprint.md / release.md",
+      "issue": "Eskalasi 29 Nov belum dieksekusi: CHANGELOG/LANJUTAN/learning_log tertinggal lagi (4x)",
+      "suggested_fix": "Jadikan daftar periksa rilis Kegiatan (rilis.ts, versi, tes, README, LANJUTAN, panduan, CHANGELOG via /pm, learning_log, perintah deploy) bagian wajib; tambah tes penjaga yang gagal bila versi rilis.ts terbaru tidak disebut di LANJUTAN.md",
+      "priority": "HIGH",
+      "applied": false
+    },
+    {
+      "skill": "pm.md",
+      "issue": "Tidak mendeteksi selisih versi rilis.ts vs entri CHANGELOG",
+      "suggested_fix": "Langkah baru: bandingkan versi terbaru di apps/kegiatan-api/src/constants/rilis.ts dengan entri terakhir CHANGELOG; laporkan jumlah rilis tanpa entri sebagai blocker HIGH",
+      "priority": "MED",
+      "applied": false
+    },
+    {
+      "skill": "sprint.md / qa.md",
+      "issue": "Fitur yang menampung konten pengguna dibangun sebelum contoh nyata dan sensitivitasnya dianalisis",
+      "suggested_fix": "Langkah 'analisis konten': minta contoh nyata, klasifikasi sensitivitas, perkiraan pertumbuhan storage, dan keputusan tempat penyimpanan sebelum menulis kode; bangun kerangka tipis lebih dulu bila perlu",
+      "priority": "MED",
+      "applied": false
+    },
+    {
+      "skill": "sprint.md",
+      "issue": "Sesi panjang dua kali dipadatkan; detail turun hilang di tengah pekerjaan",
+      "suggested_fix": "Tulis titik lanjut (LANJUTAN.md atau memory) pada tiap tonggak (setelah deploy, setelah keputusan rancangan), bukan hanya di akhir",
       "priority": "LOW",
       "applied": false
     }

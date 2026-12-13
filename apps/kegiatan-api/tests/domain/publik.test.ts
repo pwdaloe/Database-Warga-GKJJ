@@ -32,7 +32,8 @@ describe('pilihTanggalIbadahBerikut', () => {
 
 describe('ICS', () => {
   it('meloloskan karakter khusus', () => {
-    expect(escapeIcs('A, B; C\\D\nE')).toBe('A\\, B\; C\\\\D\\nE')
+    expect(escapeIcs('A, B; C\\D\nE')).toBe('A\\, B\\; C\\\\D\\nE')
+    expect(escapeIcs('A\rB')).toBe('A\\nB')
   })
   it('melipat baris panjang tanpa memotong karakter UTF-8 dan setiap potongan ≤ 75 oktet', () => {
     const lipat = lipatBaris(`SUMMARY:${'é'.repeat(80)}`)
