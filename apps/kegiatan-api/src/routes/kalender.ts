@@ -123,7 +123,7 @@ const dataPenanda = (d: z.infer<typeof penandaSchema>) => ({
 kalenderRouter.post('/penanda', kelola, async (req, res) => {
   const d = penandaSchema.parse(req.body)
   await pastikanRujukan(d)
-  const p = await prisma.penandaKalender.create({ data: { ...dataPenanda(d), kode: kodeManual('MAN'), sumber: 'MANUAL', dibuatOleh: pelaku(req).id }, include: penandaInclude })
+  const p = await prisma.penandaKalender.create({ data: { ...dataPenanda(d), visibilitas: d.visibilitas ?? 'INTERNAL', kode: kodeManual('MAN'), sumber: 'MANUAL', dibuatOleh: pelaku(req).id }, include: penandaInclude })
   await catatAudit({ penggunaId: pelaku(req).id, aksi: 'BUAT_PENANDA', entitas: 'penanda_kalender', entitasId: p.id, ringkasan: `${p.nama} ${d.mulai}`, ipAddress: ip(req) })
   created(res, keJson(p as PenandaDb))
 })

@@ -132,6 +132,7 @@ describe('jadwal: membuat kebaktian per tanggal', () => {
     expect(res.body.data).toMatchObject({ dibuat: 5, sudahAda: 0, dilewati: [] })
     const data = prisma.pelaksanaan.createMany.mock.calls[0][0].data
     expect(data).toHaveLength(5)
+    expect(data.every((b: { visibilitas: string }) => b.visibilitas === 'PUBLIK')).toBe(true) // kebaktian rutin memang untuk jemaat
     expect(data[0]).toMatchObject({ jadwalRutinId: 1, mulaiMenit: 390, selesaiMenit: 480, ruanganId: 1, nama: 'Ibadah Pagi' })
     expect(data[0].tanggal.toISOString()).toBe('2027-01-03T00:00:00.000Z')
     expect(prisma.$executeRaw).toHaveBeenCalled()
@@ -196,6 +197,13 @@ describe('pelaksanaan: menulis', () => {
     expect(res.status).toBe(200)
     expect(prisma.pelaksanaan.findFirst).not.toHaveBeenCalled()
     expect(prisma.pelaksanaan.update.mock.calls[0][0].data).toMatchObject({ status: 'DIBATALKAN', diubahManual: true, keterangan: 'Digabung' })
+  })
+
+  it('kegiatan baru tanpa pilihan → Internal (tertutup secara bawaan); Publik hanya bila dipilih', async () => {
+    await request(app).post('/api/jadwal').set(as('ADMIN')).send({ ...badanPel })
+    expect(prisma.pelaksanaan.create.mock.calls[0][0].data.visibilitas).toBe('INTERNAL')
+    await request(app).post('/api/jadwal').set(as('ADMIN')).send({ ...badanPel, visibilitas: 'PUBLIK' })
+    expect(prisma.pelaksanaan.create.mock.calls[1][0].data.visibilitas).toBe('PUBLIK')
   })
 
   it('visibilitas: tidak dikirim saat mengubah → tidak ditimpa (kegiatan Internal tidak jadi Publik); dikirim → disimpan', async () => {

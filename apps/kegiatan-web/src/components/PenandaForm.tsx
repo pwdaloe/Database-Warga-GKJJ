@@ -9,7 +9,7 @@ import { Bidang, Input, Kartu, Pemberitahuan, Select, Textarea, Tombol } from '@
 export interface FormPenanda { nama: string; mulai: string; selesai: string; kategoriId: string; subkategoriId: string; warnaId: string; tentatif: boolean; keterangan: string; visibilitas: Visibilitas }
 
 export const formPenandaBaru = (mulai: string, ref: ReferensiKalender): FormPenanda => ({
-  nama: '', mulai, selesai: '', kategoriId: String(ref.kategori.find((k) => k.kode === 'gkj-jakarta')?.id ?? ref.kategori[0]?.id ?? ''), subkategoriId: String(ref.subkategori[0]?.id ?? ''), warnaId: '', tentatif: false, keterangan: '', visibilitas: 'PUBLIK',
+  nama: '', mulai, selesai: '', kategoriId: String(ref.kategori.find((k) => k.kode === 'gkj-jakarta')?.id ?? ref.kategori[0]?.id ?? ''), subkategoriId: String(ref.subkategori[0]?.id ?? ''), warnaId: '', tentatif: false, keterangan: '', visibilitas: 'INTERNAL',
 })
 
 export const formDariPenanda = (p: PenandaKalender): FormPenanda => ({

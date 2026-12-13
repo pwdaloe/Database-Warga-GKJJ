@@ -37,6 +37,7 @@ export async function isiKalender(prisma: PrismaClient): Promise<{ penanda: numb
         subkategoriId: ambil(subkategori, p.subkategori, 'Subkategori'),
         warnaId: p.warna ? ambil(warna, p.warna, 'Warna') : null,
         sumber: p.sumber,
+        visibilitas: 'PUBLIK' as const, // penanda gerejawi bawaan memang untuk jemaat
         statusTanggal: p.sumber === 'TURUNAN' ? ('TENTATIF' as const) : ('TERKONFIRMASI' as const),
       })),
     })

@@ -159,7 +159,7 @@ jadwalRouter.post('/buat', kelola, async (req, res) => {
     })
     if (rencana.baru.length > 0) {
       await tx.pelaksanaan.createMany({
-        data: rencana.baru.map((b) => ({ jadwalRutinId: b.jadwalRutinId, tanggal: keDate(b.tanggal), mulaiMenit: b.mulaiMenit, selesaiMenit: b.selesaiMenit, nama: b.nama, ruanganId: b.ruanganId, unitId: b.unitId, dibuatOleh: pelaku(req).id })),
+        data: rencana.baru.map((b) => ({ jadwalRutinId: b.jadwalRutinId, tanggal: keDate(b.tanggal), mulaiMenit: b.mulaiMenit, selesaiMenit: b.selesaiMenit, nama: b.nama, ruanganId: b.ruanganId, unitId: b.unitId, visibilitas: 'PUBLIK' as const, dibuatOleh: pelaku(req).id })),
       })
     }
     return rencana
@@ -244,7 +244,7 @@ jadwalRouter.post('/', kelola, async (req, res) => {
   const p = await prisma.$transaction(async (tx) => {
     if (d.ruanganId) await kunciRuangan(tx, [d.ruanganId])
     await periksaBentrok(tx as typeof prisma, d)
-    return tx.pelaksanaan.create({ data: { ...dataPelaksanaan(d), diubahManual: true, dibuatOleh: pelaku(req).id }, include: pelaksanaanInclude })
+    return tx.pelaksanaan.create({ data: { ...dataPelaksanaan(d), visibilitas: d.visibilitas ?? 'INTERNAL', diubahManual: true, dibuatOleh: pelaku(req).id }, include: pelaksanaanInclude })
   })
   await catatAudit({ penggunaId: pelaku(req).id, aksi: 'BUAT_PELAKSANAAN', entitas: 'pelaksanaan', entitasId: p.id, ringkasan: `${p.nama} ${d.tanggal} ${d.jamMulai}`, ipAddress: ip(req) })
   created(res, keJsonPelaksanaan(p as PelaksanaanDb))

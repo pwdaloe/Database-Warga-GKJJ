@@ -15,6 +15,15 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.13.1',
+    tanggal: '2026-12-13',
+    judul: 'Entri baru tertutup secara bawaan',
+    perubahan: [
+      { jenis: 'PEMBARUAN', teks: 'Kegiatan berjam dan penanda kalender yang baru diketik kini otomatis berstatus Internal. Pilih Publik hanya untuk acara yang memang untuk jemaat, sehingga lupa memilih tidak lagi membuat rapat atau urusan pribadi tampil di portal.' },
+      { jenis: 'PEMBARUAN', teks: 'Kebaktian rutin dari "Buat jadwal" dan penanda gerejawi bawaan tetap Publik. Data yang sudah ada tidak berubah.' },
+    ],
+  },
+  {
     versi: '0.13.0',
     tanggal: '2026-12-13',
     judul: 'Info portal jemaat, pelayan firman, dan siaran langsung',

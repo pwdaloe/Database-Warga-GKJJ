@@ -9,6 +9,9 @@ const ref: ReferensiKalender = {
 }
 
 describe('formulir penanda', () => {
+  it('formulir baru Internal (tertutup secara bawaan)', () => {
+    expect(formPenandaBaru('2027-05-07', ref).visibilitas).toBe('INTERNAL')
+  })
   it('formulir baru memakai tanggal terpilih dan kategori GKJ Jakarta sebagai awal', () => {
     expect(formPenandaBaru('2027-02-14', ref)).toMatchObject({ mulai: '2027-02-14', selesai: '', kategoriId: '4', subkategoriId: '2', warnaId: '', tentatif: false })
   })

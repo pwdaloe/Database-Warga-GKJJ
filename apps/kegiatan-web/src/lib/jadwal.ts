@@ -30,7 +30,7 @@ export const tempatTeks = (p: Pick<Pelaksanaan, 'ruangan' | 'tempatLain'>): stri
 export interface FormPelaksanaan { nama: string; tanggal: string; jamMulai: string; jamSelesai: string; ruanganId: string; tempatLain: string; unitId: string; status: 'TERKONFIRMASI' | 'TENTATIF' | 'DIBATALKAN'; keterangan: string; visibilitas: Visibilitas; pelayan: string }
 export const LUAR_GEREJA = 'luar'
 
-export const formPelaksanaanBaru = (tanggal: string, ruanganId = ''): FormPelaksanaan => ({ nama: '', tanggal, jamMulai: '', jamSelesai: '', ruanganId, tempatLain: '', unitId: '', status: 'TERKONFIRMASI', keterangan: '', visibilitas: 'PUBLIK', pelayan: '' })
+export const formPelaksanaanBaru = (tanggal: string, ruanganId = ''): FormPelaksanaan => ({ nama: '', tanggal, jamMulai: '', jamSelesai: '', ruanganId, tempatLain: '', unitId: '', status: 'TERKONFIRMASI', keterangan: '', visibilitas: 'INTERNAL', pelayan: '' })
 export const formDariPelaksanaan = (p: Pelaksanaan): FormPelaksanaan => ({
   nama: p.nama, tanggal: p.tanggal, jamMulai: p.jamMulai, jamSelesai: p.jamSelesai, ruanganId: p.ruangan ? String(p.ruangan.id) : LUAR_GEREJA, tempatLain: p.tempatLain ?? '', unitId: p.unit ? String(p.unit.id) : '', status: p.status, keterangan: p.keterangan ?? '', visibilitas: p.visibilitas, pelayan: p.pelayan ?? '',
 })

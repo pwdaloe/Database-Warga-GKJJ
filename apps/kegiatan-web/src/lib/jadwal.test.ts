@@ -56,8 +56,8 @@ describe('jadwal: formulir jadwal rutin', () => {
 })
 
 describe('jadwal: visibilitas', () => {
-  it('formulir baru Publik; kegiatan Internal tetap Internal saat diubah dan dikirim ke server', () => {
-    expect(formPelaksanaanBaru('2027-01-10', '1').visibilitas).toBe('PUBLIK')
+  it('formulir baru Internal (tertutup secara bawaan); kegiatan Internal tetap Internal saat diubah dan dikirim ke server', () => {
+    expect(formPelaksanaanBaru('2027-01-10', '1').visibilitas).toBe('INTERNAL')
     const f = { ...formDariPelaksanaan({ ...pel, visibilitas: 'INTERNAL' }) }
     const r = kePermintaanPelaksanaan(f)
     expect('body' in r && r.body.visibilitas).toBe('INTERNAL')

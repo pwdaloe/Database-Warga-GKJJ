@@ -46,7 +46,8 @@ Semua pengguna melihat; **admin, sekretariat, dan kepala kantor** mengelola.
 
 ## Siapa yang dapat melihat (v0.12.0)
 Setiap penanda kalender dan kegiatan berjam punya pilihan **Siapa yang dapat melihat**: **Publik** (akan tampil di portal jemaat `my.gkjjakarta.org`) atau **Internal** (hanya pengguna aplikasi ini).
-- Semua data yang sudah ada **otomatis Publik**. Sebelum portal diluncurkan, periksa dan ubah ke **Internal** untuk rapat majelis, rapat pengurus, dan apa pun yang tidak boleh dibaca jemaat.
+- **Entri baru yang Anda ketik otomatis Internal** (v0.13.1). Pilih **Publik** hanya untuk acara yang memang untuk jemaat. Kebaktian rutin yang dibuat lewat "Buat jadwal" dan penanda gerejawi bawaan tetap Publik.
+- Data yang sudah ada sebelum v0.13.1 tidak berubah. Periksa sesekali di **Kalender > Jadwal** bahwa rapat majelis, rapat pengurus, dan urusan pribadi (mis. pernikahan, tanpa nama pasangan) bukan Publik.
 - Yang tayang di portal hanya nama, tanggal, jam, tempat, penyelenggara, dan status. **Keterangan, anggaran, dan data pengurus tidak pernah tayang.**
 - Kegiatan **Dibatalkan** tetap tampil di portal dengan status Dibatalkan; tanggal **tentatif** diberi label.
 - Mengubah data lama tanpa menyentuh pilihan ini tidak mengubah visibilitasnya.
