@@ -367,8 +367,8 @@ Repositori ini menaungi beberapa aplikasi GKJ Jakarta. Peta lengkap (port, nama 
 | Domain | Fungsi | Status |
 |---|---|---|
 | `jemaat.gkjjakarta.org` · `api.gkjjakarta.org` | Database warga jemaat (`apps/web`, `apps/api`) | ✅ Produksi |
-| `my.gkjjakarta.org` | Portal jemaat: informasi publik, lalu area "Saya" (`apps/portal`, Sprint 14–17) | 🟡 Landing "sedang disiapkan" |
-| `kegiatan.gkjjakarta.org` | Pengajuan program kerja dan anggaran UPK (RKA), dashboard pagu vs pengajuan (`apps/kegiatan-web`, `apps/kegiatan-api`) | 🟢 Produksi sejak 27 Okt 2026; per 29 Nov 2026 **v0.8.0** (`5106c76`); pengajuan RKA 2027 dibuka, pra-muker 23 Nov, muker 30 Nov (`deploy/DEPLOY_KEGIATAN.md`) |
+| `my.gkjjakarta.org` | Portal jemaat: informasi publik, lalu area "Saya" (`apps/portal`) | 🟢 Produksi sejak 12 Des 2026; per 13 Des **v0.2.0** (`c4fc184`): Beranda, Jadwal, Kalender gerejawi, Info; masih `noindex` (uji coba) (`deploy/DEPLOY_PORTAL.md`) |
+| `kegiatan.gkjjakarta.org` | Pengajuan program kerja dan anggaran UPK (RKA), dashboard pagu vs pengajuan (`apps/kegiatan-web`, `apps/kegiatan-api`) | 🟢 Produksi sejak 27 Okt 2026; per 13 Des 2026 **v0.13.0** (`c4fc184`): kalender, jadwal ibadah, ruangan, endpoint publik untuk portal (`deploy/DEPLOY_KEGIATAN.md`) |
 | `majelis.gkjjakarta.org` | Notula rapat MPH dan MPL | 🟡 Landing; dokumentasi menyusul |
 
 Halaman "sedang disiapkan" untuk tiga domain baru ada di `deploy/landing/` (satu templat HTML, teks per domain di `render.sh`), blok Nginx di `deploy/nginx-landing.prod.conf`, langkah pemasangan dan certbot di `deploy/LANDING_CERTBOT.md`. Semuanya statis (tanpa proses PM2 tambahan). Rencana `www.gkjjakarta.org/new` untuk portal dibatalkan; portal memakai `my.gkjjakarta.org`.
@@ -394,6 +394,17 @@ Pengurus UPK login dan mengajukan **Kegiatan** (sebelumnya disebut program kerja
 - Master: 7 bidang (Peribadahan, Pembinaan 1, Pembinaan 2, Kesaksian & Pelayanan, Penatalayanan, Ministerium, Kemajelisan), 14 UPK + 6 pos biaya; layar **Struktur & anggaran** memindah unit antar bidang dan mengisi pagu per unit (pagu bidang = jumlah unitnya).
 - Dev: `npm run dev --workspace=apps/kegiatan-api` (:4200) dan `--workspace=apps/kegiatan-web` (:3200); `cp .env.example .env`, buat database `gkjj_kegiatan`, `npx prisma db push`, `npm run db:seed` (dan `db:seed:contoh` untuk akun/program contoh).
 - Dokumen: `docs/kegiatan/` (rencana MVP, brief, revisi alur anggaran, roadmap template WhatsApp, panduan pengurus UPK dan admin, titik lanjut di `LANJUTAN.md`), pemasangan: `deploy/DEPLOY_KEGIATAN.md`.
+
+### Portal Jemaat — `apps/portal`
+
+Portal publik tanpa login di `my.gkjjakarta.org`, **mobile-first**, dirender di server (Next.js, :3100) dan membaca endpoint publik baca-saja `kegiatan-api` (`/api/publik/*`, cache 60 detik, batas laju per IP). Bila API mati, halaman tetap tampil dengan pemberitahuan.
+- **Beranda:** ibadah berikutnya (jam, pelayan firman, lencana siaran langsung), tombol "Ikuti Siaran Ibadah", kegiatan mendatang, ringkasan kalender gerejawi.
+- **Jadwal** (ibadah dan kegiatan, penyaring dan lajur tanggal), **Kalender gerejawi** (warna liturgi, tema bulan, langganan ICS), **Info** (halaman informasi tetap).
+- **Privasi:** hanya data berstatus **Publik** yang keluar, dengan daftar putih field (keterangan, kode internal, dan pembuat tidak pernah dikirim). Kolom `visibilitas` (Publik/Masuk/Internal) ada di kegiatan dan penanda kalender. Warta penuh, pernikahan, atestasi, dan pokok doa **tidak** dipublikasikan.
+- **Isi diatur admin di aplikasi kegiatan:** menu **Info Portal** (halaman info berbentuk Markdown aman, tautan siaran, alamat, Maps), pelayan firman di tab Pekan, centang "Disiarkan langsung" di Jadwal rutin. Panduan: `docs/kegiatan/PANDUAN_ADMIN.md`.
+- Penampil Markdown tanpa HTML mentah: `packages/markdown-aman` (dipakai portal dan pratinjau admin).
+- Dev: `npm run dev --workspace=apps/portal` (:3100) dengan `kegiatan-api` berjalan di :4200.
+- Rencana berikutnya: `docs/PORTAL_MY_TAHAP_A.md` (nav Ibadah/Kegiatan/Layanan/Hubungi, kontak, Layanan via WhatsApp), analisa awal `docs/ANALISA_AGENDA_JEMAAT.md`, rencana lama `docs/RENCANA_PORTAL_JEMAAT.md`. Deploy: `deploy/DEPLOY_PORTAL.md`.
 
 ---
 
