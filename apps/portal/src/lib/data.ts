@@ -1,4 +1,4 @@
-import type { Acara, Beranda, DataKalender } from './tipe'
+import type { Acara, Beranda, DataKalender, HalamanInfo, InfoPortal } from './tipe'
 
 /**
  * Pembacaan data publik dari kegiatan-api di sisi server. Gagal (API mati, lambat, atau galat) mengembalikan null,
@@ -20,3 +20,16 @@ async function ambil<T>(jalur: string): Promise<T | null> {
 export const ambilBeranda = (): Promise<Beranda | null> => ambil<Beranda>('/beranda')
 export const ambilJadwal = (dari: string, sampai: string): Promise<Acara[] | null> => ambil<Acara[]>(`/jadwal?dari=${dari}&sampai=${sampai}`)
 export const ambilKalender = (dari: string, sampai: string): Promise<DataKalender | null> => ambil<DataKalender>(`/kalender?dari=${dari}&sampai=${sampai}`)
+export const ambilInfo = (): Promise<InfoPortal | null> => ambil<InfoPortal>('/info')
+
+/** Satu halaman info. `tidak-ada` = API menjawab 404 (halaman tidak ada atau disembunyikan); `null` = API tidak dapat dihubungi. */
+export async function ambilHalaman(slug: string): Promise<HalamanInfo | 'tidak-ada' | null> {
+  try {
+    const res = await fetch(`${BASE}/api/publik/halaman/${encodeURIComponent(slug)}`, { next: { revalidate: DETIK_CACHE }, signal: AbortSignal.timeout(5000) })
+    if (res.status === 404) return 'tidak-ada'
+    if (!res.ok) return null
+    return ((await res.json()) as { data: HalamanInfo }).data
+  } catch {
+    return null
+  }
+}

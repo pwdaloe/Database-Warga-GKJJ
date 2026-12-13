@@ -11,7 +11,7 @@ const { default: app } = await import('../../src/app.js')
 const jadwal = (o: object = {}) => ({
   id: 11, jadwalRutinId: 1, tanggal: new Date('2027-02-14T00:00:00Z'), mulaiMenit: 390, selesaiMenit: 480, nama: 'Ibadah Pagi', ruanganId: 1, tempatLain: null, unitId: null,
   status: 'TERKONFIRMASI', diubahManual: true, keterangan: 'CATATAN INTERNAL', dibuatOleh: 9, diubahOleh: 9, visibilitas: 'PUBLIK', createdAt: new Date(), updatedAt: new Date(),
-  ruangan: { nama: 'Ruang Ibadah' }, unit: null, jadwalRutin: { jenis: 'IBADAH_UMUM' }, ...o,
+  pelayan: 'Pdt. Contoh, S.Th.', ruangan: { nama: 'Ruang Ibadah' }, unit: null, jadwalRutin: { jenis: 'IBADAH_UMUM', siaran: true }, ...o,
 })
 const penanda = (o: object = {}) => ({
   id: 7, kode: 'EVT-2027-010', tanggalMulai: new Date('2027-02-14T00:00:00Z'), tanggalSelesai: new Date('2027-02-14T00:00:00Z'), nama: 'Minggu Prapaskah I', keterangan: 'CATATAN INTERNAL',
@@ -58,7 +58,7 @@ describe('publik: akses', () => {
 describe('publik: daftar putih field', () => {
   it('jadwal hanya membawa bidang yang diizinkan', async () => {
     const res = await request(app).get('/api/publik/jadwal?dari=2027-02-01&sampai=2027-02-28')
-    expect(Object.keys(res.body.data[0]).sort()).toEqual(['id', 'jamMulai', 'jamSelesai', 'jenis', 'nama', 'status', 'tanggal', 'tempat', 'unit'])
+    expect(Object.keys(res.body.data[0]).sort()).toEqual(['id', 'jamMulai', 'jamSelesai', 'jenis', 'nama', 'pelayan', 'siaran', 'status', 'tanggal', 'tempat', 'unit'])
     expect(res.body.data[0]).toMatchObject({ tanggal: '2027-02-14', jamMulai: '06:30', jamSelesai: '08:00', tempat: 'Ruang Ibadah', jenis: 'IBADAH_UMUM' })
     expect(JSON.stringify(res.body)).not.toContain('CATATAN INTERNAL')
   })
@@ -125,5 +125,48 @@ describe('publik: ICS', () => {
     expect(res.text).toContain('DTSTART;VALUE=DATE:20270214')
     expect(res.text).toContain('STATUS:TENTATIVE')
     expect(res.text).not.toContain('CATATAN INTERNAL')
+  })
+})
+
+describe('publik: informasi portal dan halaman info', () => {
+  const halaman = (o: object = {}) => ({ slug: 'pelayanan-kantor', judul: 'Pelayanan Kantor', isi: '## Jam\n- Selasa 09.00', terbit: true, dibuatOleh: 9, diubahOleh: 9, updatedAt: new Date('2027-01-05T10:00:00Z'), ...o })
+  beforeEach(() => {
+    prisma.halamanInfo.findMany.mockResolvedValue([halaman({ isi: 'RAHASIA-TIDAK-BOLEH-DI-DAFTAR' })])
+    prisma.halamanInfo.findFirst.mockResolvedValue(halaman())
+    prisma.pengaturan.findMany.mockResolvedValue([
+      { kunci: 'portal_siaran_url', nilai: 'https://www.youtube.com/@gkjjakarta/live' },
+      { kunci: 'portal_alamat', nilai: 'Jl. Contoh No. 1' },
+      { kunci: 'portal_maps_url', nilai: 'javascript:alert(1)' },
+    ])
+  })
+
+  it('info: tanpa token; tautan https lolos, tautan berbahaya dibuang; daftar halaman hanya judul dan alamat', async () => {
+    const res = await request(app).get('/api/publik/info')
+    expect(res.status).toBe(200)
+    expect(prisma.pengguna.findUnique).not.toHaveBeenCalled()
+    expect(res.body.data.siaranUrl).toBe('https://www.youtube.com/@gkjjakarta/live')
+    expect(res.body.data.mapsUrl).toBeNull()
+    expect(res.body.data.alamat).toBe('Jl. Contoh No. 1')
+    expect(res.body.data.halaman).toEqual([{ slug: 'pelayanan-kantor', judul: 'Pelayanan Kantor' }])
+    expect(JSON.stringify(res.body)).not.toContain('RAHASIA-TIDAK-BOLEH')
+    expect(prisma.halamanInfo.findMany.mock.calls[0][0].where).toEqual({ terbit: true })
+  })
+  it('halaman: hanya yang terbit; mengembalikan judul, isi, dan tanggal ubah tanpa kolom internal', async () => {
+    const res = await request(app).get('/api/publik/halaman/pelayanan-kantor')
+    expect(res.status).toBe(200)
+    expect(Object.keys(res.body.data).sort()).toEqual(['diubah', 'isi', 'judul', 'slug'])
+    expect(res.body.data.diubah).toBe('2027-01-05')
+    expect(prisma.halamanInfo.findFirst.mock.calls[0][0].where).toEqual({ slug: 'pelayanan-kantor', terbit: true })
+  })
+  it('halaman disembunyikan/tidak ada → 404; alamat halaman aneh tidak sampai ke basis data', async () => {
+    prisma.halamanInfo.findFirst.mockResolvedValue(null)
+    expect((await request(app).get('/api/publik/halaman/tidak-ada')).status).toBe(404)
+    prisma.halamanInfo.findFirst.mockClear()
+    for (const aneh of ['UPPER', 'a_b', 'a--b', '-a', `${'a'.repeat(61)}`, '%27%20OR%201=1']) expect((await request(app).get(`/api/publik/halaman/${aneh}`)).status).toBe(404)
+    expect(prisma.halamanInfo.findFirst).not.toHaveBeenCalled()
+  })
+  it('jadwal publik memuat pelayan dan penanda siaran dari templat', async () => {
+    const res = await request(app).get('/api/publik/jadwal?dari=2027-02-01&sampai=2027-02-28')
+    expect(res.body.data[0]).toMatchObject({ pelayan: 'Pdt. Contoh, S.Th.', siaran: true })
   })
 })

@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useHapusPelaksanaan, useJadwal, useKalender, useMaster, useRuangan, useSimpanPelaksanaan } from '@/hooks/useData'
+import { PelayanPekan } from '@/components/jadwal/PelayanPekan'
 import { pesanGalat } from '@/lib/api'
 import { awalPekan, formDariPelaksanaan, formPelaksanaanBaru, geserPekan, hariPekan, labelPekan, namaHari, tempatTeks } from '@/lib/jadwal'
 import { hariIniWib, padaHari, perluTepi } from '@/lib/kalender'
@@ -29,8 +30,10 @@ function Baris({ p, kelola, ubah, hapus, konfirmasi, setKonfirmasi, sibuk, pulih
           <Lencana nada="biru">{tempatTeks(p)}</Lencana>
           {p.unit && <Lencana>{p.unit.singkatan ?? p.unit.nama}</Lencana>}
           {p.status === 'TENTATIF' && <Lencana nada="kuning">Tentatif</Lencana>}
+          {p.siaran && !batal && <Lencana nada="biru">Siaran langsung</Lencana>}
           {batal && <Lencana nada="merah">Dibatalkan</Lencana>}
         </div>
+        {p.pelayan && <p className="mt-0.5 text-xs text-gray-700">{p.pelayan}</p>}
         {p.keterangan && <p className="mt-1 whitespace-pre-line text-xs text-gray-600">{p.keterangan}</p>}
       </div>
       {kelola && (
@@ -112,6 +115,7 @@ export function PekanView() {
       {form === 'baru' && <PelaksanaanForm judul="Kegiatan baru" awal={formPelaksanaanBaru(hariIni >= dari && hariIni <= sampai ? hariIni : dari)} ruangan={ruangan} unit={unit} batal={() => setForm('tutup')} simpan={async (body) => { await simpan.mutateAsync({ body }); setForm('tutup') }} />}
       {sedangUbah && <PelaksanaanForm key={sedangUbah.id} judul={`Ubah ${sedangUbah.nama}`} awal={formDariPelaksanaan(sedangUbah)} ruangan={ruangan} unit={unit} batal={() => setForm('tutup')} simpan={async (body) => { await simpan.mutateAsync({ id: sedangUbah.id, body }); setForm('tutup') }} />}
       {pesan && <Pemberitahuan nada="merah">{pesan}</Pemberitahuan>}
+      {kelola && form === 'tutup' && <PelayanPekan key={`${dari}-${daftar.map((p) => `${p.id}:${p.pelayan ?? ''}`).join('|')}`} daftar={daftar} />}
 
       <div className={clsx(mode === 'ruang' ? 'md:hidden' : '', 'space-y-3')}>
         {hari.map((h) => {

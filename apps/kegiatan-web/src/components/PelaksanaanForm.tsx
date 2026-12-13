@@ -43,6 +43,7 @@ export function PelaksanaanForm({ judul, awal, ruangan, unit, simpan, batal }: {
           <Bidang label="Penyelenggara (unit)" petunjuk="Opsional."><Select value={f.unitId} onChange={(e) => ubah('unitId', e.target.value)}><option value="">Tidak dicantumkan</option>{unit.map((u) => <option key={u.id} value={u.id}>{u.nama}</option>)}</Select></Bidang>
           <Bidang label="Status"><Select value={f.status} onChange={(e) => ubah('status', e.target.value as FormPelaksanaan['status'])}><option value="TERKONFIRMASI">Terkonfirmasi</option><option value="TENTATIF">Tentatif</option><option value="DIBATALKAN">Dibatalkan</option></Select></Bidang>
         </div>
+        <Bidang label="Pengkhotbah / pelayan firman" petunjuk="Opsional. Tampil di portal jemaat (mis. Pdt. Nama, S.Th.). Untuk kebaktian rutin, lebih cepat diisi sekaligus lewat panel Pelayan firman di tab Pekan."><Input value={f.pelayan} onChange={(e) => ubah('pelayan', e.target.value)} maxLength={200} /></Bidang>
         <PilihVisibilitas nilai={f.visibilitas} ubah={(v) => ubah('visibilitas', v)} />
         <Bidang label="Keterangan"><Textarea value={f.keterangan} onChange={(e) => ubah('keterangan', e.target.value)} maxLength={3000} /></Bidang>
         {galat && <Pemberitahuan nada="merah">{galat}</Pemberitahuan>}

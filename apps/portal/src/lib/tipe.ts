@@ -12,6 +12,10 @@ export interface Acara {
   unit: { nama: string; singkatan: string | null } | null
   jenis: JenisAcara
   status: StatusAcara
+  /** Pengkhotbah/pelayan firman, bila sudah diisi */
+  pelayan: string | null
+  /** Disiarkan langsung (live streaming) */
+  siaran: boolean
 }
 
 export interface Penanda {
@@ -33,3 +37,12 @@ export interface Beranda {
   kalender: Penanda[]
 }
 export interface DataKalender { penanda: Penanda[]; tema: TemaBulan[] }
+
+/** Tautan siaran, alamat, Maps, dan daftar halaman info yang terbit (GET /api/publik/info). */
+export interface InfoPortal {
+  siaranUrl: string | null
+  alamat: string | null
+  mapsUrl: string | null
+  halaman: Array<{ slug: string; judul: string }>
+}
+export interface HalamanInfo { slug: string; judul: string; isi: string; diubah: string }

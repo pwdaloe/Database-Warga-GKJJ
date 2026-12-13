@@ -11,3 +11,16 @@
   .tanpa-bilah { scrollbar-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Isi halaman info (Markdown aman): reset Tailwind menghilangkan gaya daftar dan judul, jadi diatur di sini. */
+.markdown-aman { font-size: 15px; line-height: 1.6; }
+.markdown-aman > * + * { margin-top: .75rem; }
+.markdown-aman h2 { margin-top: 1.25rem; font-size: 1.1rem; font-weight: 800; color: theme('colors.navy'); }
+.markdown-aman h3 { margin-top: 1rem; font-size: 1rem; font-weight: 700; color: theme('colors.navy'); }
+.markdown-aman ul { list-style: disc; padding-left: 1.25rem; }
+.markdown-aman ol { list-style: decimal; padding-left: 1.4rem; }
+.markdown-aman li { margin-top: .25rem; }
+.markdown-aman li > ul, .markdown-aman li > ol { margin-top: .25rem; }
+.markdown-aman a { color: theme('colors.biru'); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.markdown-aman blockquote { border-left: 4px solid theme('colors.garis'); padding-left: .85rem; color: theme('colors.redup'); }
+.markdown-aman hr { border: 0; border-top: 1px solid theme('colors.garis'); }

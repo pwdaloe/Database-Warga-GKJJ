@@ -231,3 +231,44 @@ describe('pelaksanaan: menulis', () => {
     expect((await request(app).delete('/api/jadwal/99').set(as('ADMIN'))).status).toBe(404)
   })
 })
+
+describe('pelayan firman dan siaran', () => {
+  it('pelaksanaan memuat pelayan dan siaran (dari templat)', async () => {
+    prisma.pelaksanaan.findMany.mockResolvedValue([pelDb({ pelayan: 'Pdt. Contoh', jadwalRutin: { siaran: true } })])
+    const res = await request(app).get('/api/jadwal?dari=2027-01-03&sampai=2027-01-09').set(as('ADMIN'))
+    expect(res.body.data[0]).toMatchObject({ pelayan: 'Pdt. Contoh', siaran: true })
+  })
+  it('PUT tanpa kolom pelayan tidak menimpa pelayan; string kosong menghapusnya', async () => {
+    await request(app).put('/api/jadwal/7').set(as('ADMIN')).send(badanPel)
+    expect(prisma.pelaksanaan.update.mock.calls[0][0].data).not.toHaveProperty('pelayan')
+    await request(app).put('/api/jadwal/7').set(as('ADMIN')).send({ ...badanPel, pelayan: '  ' })
+    expect(prisma.pelaksanaan.update.mock.calls[1][0].data.pelayan).toBeNull()
+    await request(app).put('/api/jadwal/7').set(as('ADMIN')).send({ ...badanPel, pelayan: ' Pdt. Contoh ' })
+    expect(prisma.pelaksanaan.update.mock.calls[2][0].data.pelayan).toBe('Pdt. Contoh')
+  })
+  it('templat: siaran disimpan bila dikirim, dibiarkan bila tidak', async () => {
+    await request(app).post('/api/jadwal/rutin').set(as('ADMIN')).send({ ...badanRutin, siaran: true })
+    expect(prisma.jadwalRutin.create.mock.calls[0][0].data.siaran).toBe(true)
+    await request(app).put('/api/jadwal/rutin/1').set(as('ADMIN')).send(badanRutin)
+    expect(prisma.jadwalRutin.update.mock.calls[0][0].data).not.toHaveProperty('siaran')
+  })
+  describe('isi pelayan sepekan (PUT /api/jadwal/pelayan)', () => {
+    beforeEach(() => { prisma.pelaksanaan.findMany.mockResolvedValue([{ id: 7 }, { id: 8 }]) })
+    it('memperbarui hanya kolom pelayan dan mencatat audit', async () => {
+      const res = await request(app).put('/api/jadwal/pelayan').set(as('SEKRETARIAT')).send({ isi: [{ id: 7, pelayan: 'Pdt. A' }, { id: 8, pelayan: '' }] })
+      expect(res.status).toBe(200)
+      expect(res.body.data.diubah).toBe(2)
+      expect(prisma.pelaksanaan.update.mock.calls.map((c: any) => [c[0].where.id, c[0].data.pelayan])).toEqual([[7, 'Pdt. A'], [8, null]])
+      expect(Object.keys(prisma.pelaksanaan.update.mock.calls[0][0].data).sort()).toEqual(['diubahOleh', 'pelayan'])
+      expect(prisma.logAudit.create.mock.calls[0][0].data.aksi).toBe('UBAH_PELAYAN')
+    })
+    it('menolak id ganda, id tak dikenal, daftar kosong, dan peran yang tidak berhak', async () => {
+      expect((await request(app).put('/api/jadwal/pelayan').set(as('ADMIN')).send({ isi: [{ id: 7 }, { id: 7 }] })).status).toBe(400)
+      prisma.pelaksanaan.findMany.mockResolvedValue([{ id: 7 }])
+      expect((await request(app).put('/api/jadwal/pelayan').set(as('ADMIN')).send({ isi: [{ id: 7 }, { id: 99 }] })).status).toBe(404)
+      expect((await request(app).put('/api/jadwal/pelayan').set(as('ADMIN')).send({ isi: [] })).status).toBe(400)
+      expect((await request(app).put('/api/jadwal/pelayan').set(as('MAJELIS')).send({ isi: [{ id: 7 }] })).status).toBe(403)
+      expect(prisma.pelaksanaan.update).not.toHaveBeenCalled()
+    })
+  })
+})

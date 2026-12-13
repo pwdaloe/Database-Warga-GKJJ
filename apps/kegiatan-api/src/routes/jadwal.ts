@@ -42,24 +42,26 @@ const ruanganRef = (r: { id: number; nama: string } | null) => (r ? { id: r.id, 
 const unitRef = (u: { id: number; kode: string; nama: string; singkatan: string | null } | null) => (u ? { id: u.id, kode: u.kode, nama: u.nama, singkatan: u.singkatan } : null)
 type PelaksanaanDb = {
   id: number; jadwalRutinId: number | null; tanggal: Date; mulaiMenit: number; selesaiMenit: number; nama: string; tempatLain: string | null
-  status: string; diubahManual: boolean; keterangan: string | null; visibilitas: string
+  status: string; diubahManual: boolean; keterangan: string | null; visibilitas: string; pelayan: string | null
+  jadwalRutin?: { siaran: boolean } | null
   ruangan: { id: number; nama: string } | null; unit: { id: number; kode: string; nama: string; singkatan: string | null } | null
 }
 const keJsonPelaksanaan = (p: PelaksanaanDb) => ({
   id: p.id, jadwalRutinId: p.jadwalRutinId, tanggal: keIso(p.tanggal), jamMulai: menitKeJam(p.mulaiMenit), jamSelesai: menitKeJam(p.selesaiMenit),
   nama: p.nama, ruangan: ruanganRef(p.ruangan), tempatLain: p.tempatLain, unit: unitRef(p.unit), status: p.status, diubahManual: p.diubahManual, keterangan: p.keterangan, visibilitas: p.visibilitas,
+  pelayan: p.pelayan, siaran: p.jadwalRutin?.siaran ?? false,
 })
-const pelaksanaanInclude = { ruangan: true, unit: true } as const
+const pelaksanaanInclude = { ruangan: true, unit: true, jadwalRutin: { select: { siaran: true } } } as const
 
 type RutinDb = {
   id: number; kode: string; nama: string; jenis: string; hari: number; mulaiMenit: number; durasiMenit: number
-  berlakuDari: Date; berlakuSampai: Date | null; urutan: number; aktif: boolean
+  berlakuDari: Date; berlakuSampai: Date | null; urutan: number; aktif: boolean; siaran: boolean
   ruangan: { id: number; nama: string; aktif: boolean }; unit: { id: number; kode: string; nama: string; singkatan: string | null } | null
 }
 const keJsonRutin = (j: RutinDb) => ({
   id: j.id, kode: j.kode, nama: j.nama, jenis: j.jenis, hari: j.hari, jamMulai: menitKeJam(j.mulaiMenit), jamSelesai: menitKeJam(j.mulaiMenit + j.durasiMenit), durasiMenit: j.durasiMenit,
   ruangan: { id: j.ruangan.id, nama: j.ruangan.nama, aktif: j.ruangan.aktif }, unit: unitRef(j.unit),
-  berlakuDari: keIso(j.berlakuDari), berlakuSampai: j.berlakuSampai ? keIso(j.berlakuSampai) : null, urutan: j.urutan, aktif: j.aktif,
+  berlakuDari: keIso(j.berlakuDari), berlakuSampai: j.berlakuSampai ? keIso(j.berlakuSampai) : null, urutan: j.urutan, aktif: j.aktif, siaran: j.siaran,
 })
 const rutinInclude = { ruangan: true, unit: true } as const
 
@@ -82,6 +84,7 @@ const rutinSchema = z
     berlakuDari: tgl,
     berlakuSampai: z.preprocess(kosongJadiNull, tgl.nullish()),
     aktif: z.boolean().default(true),
+    siaran: z.boolean().optional(),
     urutan: z.number().int().min(0).max(999).default(0),
   })
   .refine((d) => !d.berlakuSampai || d.berlakuSampai >= d.berlakuDari, { message: 'Berlaku sampai tidak boleh sebelum berlaku dari', path: ['berlakuSampai'] })
@@ -110,6 +113,7 @@ async function pastikanTemplatTidakBentrok(d: z.infer<typeof rutinSchema>, selfI
 const dataRutin = (d: z.infer<typeof rutinSchema>) => ({
   nama: d.nama, jenis: d.jenis, hari: d.hari, mulaiMenit: jamKeMenit(d.jamMulai), durasiMenit: d.durasiMenit, ruanganId: d.ruanganId, unitId: d.unitId ?? null,
   berlakuDari: keDate(d.berlakuDari), berlakuSampai: d.berlakuSampai ? keDate(d.berlakuSampai) : null, aktif: d.aktif, urutan: d.urutan,
+  ...(d.siaran !== undefined ? { siaran: d.siaran } : {}),
 })
 
 jadwalRouter.post('/rutin', kelola, async (req, res) => {
@@ -192,6 +196,8 @@ const pelaksanaanSchema = z
     keterangan: z.preprocess(kosongJadiNull, z.string().trim().max(3000).nullish()),
     // Tanpa default agar PUT tidak mengembalikan kegiatan Internal ke Publik; saat membuat, default basis data (Publik) berlaku.
     visibilitas: z.enum(['PUBLIK', 'MASUK', 'INTERNAL']).optional(),
+    // Pengkhotbah/pelayan firman. Tanpa default: tidak dikirim = tidak diubah; string kosong = dihapus.
+    pelayan: z.preprocess(kosongJadiNull, z.string().trim().max(200).nullish()),
   })
   .refine((d) => jamKeMenit(d.jamSelesai) > jamKeMenit(d.jamMulai), { message: 'Jam selesai harus sesudah jam mulai', path: ['jamSelesai'] })
   .refine((d) => !!d.ruanganId || !!d.tempatLain, { message: 'Pilih ruangan atau isi tempat di luar gereja', path: ['ruanganId'] })
@@ -201,6 +207,7 @@ const dataPelaksanaan = (d: MasukanPelaksanaan) => ({
   nama: d.nama, tanggal: keDate(d.tanggal), mulaiMenit: jamKeMenit(d.jamMulai), selesaiMenit: jamKeMenit(d.jamSelesai),
   ruanganId: d.ruanganId ?? null, tempatLain: d.ruanganId ? null : (d.tempatLain ?? null), unitId: d.unitId ?? null, status: d.status, keterangan: d.keterangan ?? null,
   ...(d.visibilitas ? { visibilitas: d.visibilitas } : {}),
+  ...(d.pelayan !== undefined ? { pelayan: d.pelayan } : {}),
 })
 
 /** Menolak (409) bila ada kegiatan lain yang tidak dibatalkan di ruangan dan tanggal yang sama dengan jam beririsan. */
@@ -214,6 +221,22 @@ async function periksaBentrok(tx: typeof prisma, d: MasukanPelaksanaan, selfId?:
   })
   if (lawan) throw new AppError(409, `Bentrok: ${lawan.ruangan?.nama ?? 'ruangan ini'} sudah dipakai "${lawan.nama}" pada ${menitKeJam(lawan.mulaiMenit)}-${menitKeJam(lawan.selesaiMenit)}.`)
 }
+
+/** Mengisi pelayan firman banyak kebaktian sekaligus (satu pekan). Hanya mengubah kolom pelayan; kegiatan lain tidak disentuh. */
+jadwalRouter.put('/pelayan', kelola, async (req, res) => {
+  const d = z
+    .object({ isi: z.array(z.object({ id: z.number().int().positive(), pelayan: z.preprocess(kosongJadiNull, z.string().trim().max(200).nullish()) })).min(1).max(40) })
+    .parse(req.body)
+  const ids = [...new Set(d.isi.map((x) => x.id))]
+  if (ids.length !== d.isi.length) throw new AppError(400, 'Kegiatan yang sama dikirim lebih dari sekali.')
+  const ada = await prisma.pelaksanaan.findMany({ where: { id: { in: ids } }, select: { id: true } })
+  if (ada.length !== ids.length) throw new AppError(404, 'Ada kegiatan yang tidak ditemukan. Muat ulang halaman lalu coba lagi.')
+  await prisma.$transaction(async (tx) => {
+    for (const x of d.isi) await tx.pelaksanaan.update({ where: { id: x.id }, data: { pelayan: x.pelayan ?? null, diubahOleh: pelaku(req).id } })
+  })
+  await catatAudit({ penggunaId: pelaku(req).id, aksi: 'UBAH_PELAYAN', entitas: 'pelaksanaan', ringkasan: `${d.isi.length} kegiatan`, ipAddress: ip(req) })
+  ok(res, { diubah: d.isi.length })
+})
 
 jadwalRouter.post('/', kelola, async (req, res) => {
   const d = pelaksanaanSchema.parse(req.body)

@@ -3,6 +3,8 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // noindex sampai peluncuran (Sprint 17) dan persetujuan pemilik; hapus header ini dan robots.ts saat go-live.
+  // Paket bersama monorepo ditulis sebagai sumber TypeScript.
+  transpilePackages: ['@gkjj/markdown-aman'],
   async headers() {
     return [
       {

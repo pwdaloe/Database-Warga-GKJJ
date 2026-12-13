@@ -47,6 +47,17 @@ export function errorHandler(err: Error, _req: Request, res: Response, _next: Ne
     }
   }
 
+  // Galat parser badan (body-parser): terlalu besar → 413, JSON rusak → 400 (bukan 500).
+  const jenis = (err as { type?: string }).type
+  if (jenis === 'entity.too.large') {
+    res.status(413).json({ success: false, error: 'Data yang dikirim terlalu besar' })
+    return
+  }
+  if (jenis === 'entity.parse.failed') {
+    res.status(400).json({ success: false, error: 'Format data tidak valid' })
+    return
+  }
+
   // Jangan bocorkan detail internal ke klien; cukup tercatat di log server.
   console.error('[ERROR]', err)
   res.status(500).json({ success: false, error: 'Terjadi kesalahan pada server' })

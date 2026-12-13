@@ -472,6 +472,7 @@ model JadwalRutin {
   berlakuSampai DateTime?        @map("berlaku_sampai") @db.Date
   urutan        Int              @default(0)
   aktif         Boolean          @default(true)
+  siaran        Boolean          @default(false) // kebaktian ini disiarkan langsung (live streaming); dibaca portal lewat templat
   dibuatOleh    Int?             @map("dibuat_oleh")
   diubahOleh    Int?             @map("diubah_oleh")
   createdAt     DateTime         @default(now()) @map("created_at")
@@ -497,6 +498,7 @@ model Pelaksanaan {
   status        StatusPelaksanaan @default(TERKONFIRMASI)
   diubahManual  Boolean           @default(false) @map("diubah_manual")
   visibilitas   Visibilitas       @default(PUBLIK)
+  pelayan       String?           @db.VarChar(200) // pengkhotbah/pelayan firman yang dicantumkan di portal
   keterangan    String?           @db.Text
   dibuatOleh    Int?              @map("dibuat_oleh")
   diubahOleh    Int?              @map("diubah_oleh")
@@ -512,6 +514,24 @@ model Pelaksanaan {
   @@index([visibilitas, tanggal])
   @@index([ruanganId, tanggal])
   @@map("pelaksanaan")
+}
+
+// Halaman informasi tetap untuk jemaat (jam kantor, tata cara persembahan, prosedur pernikahan, dll), ditulis sebagai teks Markdown
+// yang ditampilkan di portal my tanpa login. Hanya teks (beberapa KB per halaman); tidak menyimpan berkas.
+model HalamanInfo {
+  id         Int      @id @default(autoincrement())
+  slug       String   @unique @db.VarChar(60)
+  judul      String   @db.VarChar(150)
+  isi        String   @db.Text
+  urutan     Int      @default(0)
+  terbit     Boolean  @default(false)
+  dibuatOleh Int?     @map("dibuat_oleh")
+  diubahOleh Int?     @map("diubah_oleh")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([terbit, urutan])
+  @@map("halaman_info")
 }
 
 // Baseline evaluasi program 2026 (Matriks Evaluasi Program UPK): rujukan "lanjutan atau baru".

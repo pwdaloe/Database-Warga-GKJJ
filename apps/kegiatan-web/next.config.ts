@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // Paket bersama monorepo ditulis sebagai sumber TypeScript.
+  transpilePackages: ['@gkjj/markdown-aman'],
   // Aplikasi internal pengurus: jangan diindeks, jangan dibingkai situs lain.
   async headers() {
     return [

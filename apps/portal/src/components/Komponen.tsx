@@ -36,8 +36,9 @@ export function ChipPenanda({ p }: { p: Penanda }) {
   )
 }
 
-export function Lencana({ children, nada }: { children: ReactNode; nada: 'merah' | 'kuning' }) {
-  return <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${nada === 'merah' ? 'bg-[#FDEBEA] text-merah' : 'bg-[#FFF1D6] text-[#7A4A06]'}`}>{children}</span>
+export function Lencana({ children, nada }: { children: ReactNode; nada: 'merah' | 'kuning' | 'biru' }) {
+  const kelas = nada === 'merah' ? 'bg-[#FDEBEA] text-merah' : nada === 'biru' ? 'bg-[#E4EEFB] text-biru' : 'bg-[#FFF1D6] text-[#7A4A06]'
+  return <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${kelas}`}>{children}</span>
 }
 
 /** Satu baris acara berjam: jam di kiri, nama dan tempat di kanan. Yang dibatalkan dicoret dan diberi lencana (tidak disembunyikan). */
@@ -50,12 +51,14 @@ export function BarisAcara({ a, tampilkanUnit = true }: { a: Acara; tampilkanUni
       </div>
       <div className="min-w-0 flex-1">
         <p className={`text-[15px] font-semibold leading-snug text-teks ${batal ? 'line-through opacity-60' : ''}`}>{a.nama}</p>
+        {a.pelayan && !batal && <p className="text-[13px] leading-snug text-redup">{a.pelayan}</p>}
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-redup">
           <span>s.d. {jamIndo(a.jamSelesai)}</span>
           {a.tempat && <span className="inline-flex items-center gap-1"><Pin className="h-3.5 w-3.5" />{a.tempat}</span>}
           {tampilkanUnit && a.unit && <span>{a.unit.singkatan ?? a.unit.nama}</span>}
           {batal && <Lencana nada="merah">Ditiadakan</Lencana>}
           {a.status === 'TENTATIF' && <Lencana nada="kuning">Tentatif</Lencana>}
+          {a.siaran && !batal && <Lencana nada="biru">Siaran langsung</Lencana>}
         </p>
       </div>
     </li>

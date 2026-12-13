@@ -9,11 +9,13 @@ export interface JadwalAwal {
   durasiMenit: number
   ruangan: string // nama ruangan (master)
   unit: string | null // kode unit (master)
+  /** Disiarkan langsung (live streaming). Per warta GKJ Jakarta: hanya ibadah umum pagi dan siang; sore hanya di tempat. */
+  siaran?: boolean
 }
 
 export const JADWAL_RUTIN_AWAL: readonly JadwalAwal[] = [
-  { kode: 'RUTIN-IBADAH-PAGI', nama: 'Ibadah Pagi', jenis: 'IBADAH_UMUM', hari: 0, jam: '06:30', durasiMenit: 90, ruangan: 'Ruang Ibadah', unit: null },
-  { kode: 'RUTIN-IBADAH-SIANG', nama: 'Ibadah Siang', jenis: 'IBADAH_UMUM', hari: 0, jam: '09:00', durasiMenit: 90, ruangan: 'Ruang Ibadah', unit: null },
+  { kode: 'RUTIN-IBADAH-PAGI', nama: 'Ibadah Pagi', jenis: 'IBADAH_UMUM', hari: 0, jam: '06:30', durasiMenit: 90, ruangan: 'Ruang Ibadah', unit: null, siaran: true },
+  { kode: 'RUTIN-IBADAH-SIANG', nama: 'Ibadah Siang', jenis: 'IBADAH_UMUM', hari: 0, jam: '09:00', durasiMenit: 90, ruangan: 'Ruang Ibadah', unit: null, siaran: true },
   { kode: 'RUTIN-IBADAH-SORE', nama: 'Ibadah Sore', jenis: 'IBADAH_UMUM', hari: 0, jam: '17:00', durasiMenit: 90, ruangan: 'Ruang Ibadah', unit: null },
   { kode: 'RUTIN-KEBAKTIAN-ANAK', nama: 'Kebaktian Anak', jenis: 'IBADAH_KATEGORIAL', hari: 0, jam: '07:00', durasiMenit: 60, ruangan: 'Ruang Ibadah Anak', unit: 'KOMAN' },
   { kode: 'RUTIN-KEBAKTIAN-PRAREMAJA', nama: 'Kebaktian Pra Remaja', jenis: 'IBADAH_KATEGORIAL', hari: 0, jam: '07:00', durasiMenit: 60, ruangan: 'Ruang Pra Remaja', unit: 'KOMAN' },

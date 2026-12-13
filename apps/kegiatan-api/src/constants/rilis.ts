@@ -15,6 +15,19 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.13.0',
+    tanggal: '2026-12-13',
+    judul: 'Info portal jemaat, pelayan firman, dan siaran langsung',
+    perubahan: [
+      { jenis: 'BARU', teks: 'Menu Info Portal: halaman informasi tetap untuk jemaat (jam kantor, tata cara persembahan, prosedur pernikahan, panduan kedukaan, dan sejenisnya) ditulis sebagai teks sederhana, dapat disimpan sebagai draf, diterbitkan, atau disembunyikan, dengan pratinjau. Dapat diakses admin, sekretariat, dan kepala kantor.' },
+      { jenis: 'BARU', teks: 'Pengaturan portal: tautan siaran ibadah (mis. YouTube), alamat gereja, dan tautan Google Maps. Tautan hanya diterima bila berupa https.' },
+      { jenis: 'BARU', teks: 'Pengkhotbah atau pelayan firman per kebaktian. Panel "Pelayan firman pekan ini" di tab Pekan mengisi semua kebaktian rutin sepekan sekaligus; juga dapat diisi dari formulir kegiatan.' },
+      { jenis: 'BARU', teks: 'Penanda "Disiarkan langsung" pada jadwal rutin, agar portal jemaat menampilkan lencana siaran dan keterangan jam siaran.' },
+      { jenis: 'BARU', teks: 'Portal jemaat (v0.2.0): tab Info, tombol "Ikuti Siaran Ibadah", pelayan firman dan lencana siaran di jadwal. Warta penuh sengaja tidak dipublikasikan.' },
+      { jenis: 'PERBAIKAN', teks: 'Data yang terlalu besar kini dijawab dengan pesan "terlalu besar" (413), bukan galat server.' },
+    ],
+  },
+  {
     versi: '0.12.0',
     tanggal: '2026-12-11',
     judul: 'Landasan portal jemaat: siapa yang dapat melihat',

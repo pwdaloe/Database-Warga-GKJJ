@@ -2,15 +2,16 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CalendarDays, Clock, Home } from './ikon'
+import { CalendarDays, Clock, Home, Info } from './ikon'
 
 const TAB = [
   { href: '/', label: 'Beranda', Ikon: Home },
   { href: '/jadwal', label: 'Jadwal', Ikon: Clock },
   { href: '/kalender', label: 'Kalender', Ikon: CalendarDays },
+  { href: '/info', label: 'Info', Ikon: Info },
 ] as const
 
-/** Navigasi bawah (ibu jari): tiga tujuan utama, tanpa menu bersarang. */
+/** Navigasi bawah (ibu jari): empat tujuan utama, tanpa menu bersarang. */
 export function TabBar() {
   const path = usePathname()
   return (

@@ -19,7 +19,7 @@ export async function isiJadwalRutin(prisma: PrismaClient): Promise<number> {
       if (u === undefined) throw new Error(`Unit "${j.unit}" tidak ada di master (untuk jadwal ${j.nama}).`)
       unitId = u
     }
-    await prisma.jadwalRutin.create({ data: { kode: j.kode, nama: j.nama, jenis: j.jenis, hari: j.hari, mulaiMenit: jamKeMenit(j.jam), durasiMenit: j.durasiMenit, ruanganId, unitId, berlakuDari: keTanggal(BERLAKU_DARI_AWAL), urutan: i } })
+    await prisma.jadwalRutin.create({ data: { kode: j.kode, nama: j.nama, jenis: j.jenis, hari: j.hari, mulaiMenit: jamKeMenit(j.jam), durasiMenit: j.durasiMenit, ruanganId, unitId, berlakuDari: keTanggal(BERLAKU_DARI_AWAL), urutan: i, siaran: j.siaran ?? false } })
     baru += 1
   }
   return baru

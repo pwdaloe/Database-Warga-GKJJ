@@ -51,6 +51,16 @@ Setiap penanda kalender dan kegiatan berjam punya pilihan **Siapa yang dapat mel
 - Kegiatan **Dibatalkan** tetap tampil di portal dengan status Dibatalkan; tanggal **tentatif** diberi label.
 - Mengubah data lama tanpa menyentuh pilihan ini tidak mengubah visibilitasnya.
 
+## Info portal jemaat (menu **Info Portal**, v0.13.0)
+Untuk informasi yang **tetap** dan boleh dibuka jemaat **tanpa login** di my.gkjjakarta.org. Dapat dikelola admin, sekretariat, dan kepala kantor. Warta penuh **tidak** diunggah; warta tetap dibagikan lewat cara biasa.
+- **Halaman info:** tulis teks biasa. `##` untuk judul bagian, `-` untuk daftar, `**tebal**`, dan tautan `[teks](https://...)`. Pratinjau di bawah formulir menunjukkan tampilan di portal. HTML, gambar, dan tabel tidak diterima.
+- **Draf dan terbit:** halaman baru berstatus draf (tersembunyi). Centang "Tampilkan di portal jemaat" setelah diperiksa. Lima halaman awal (tentang gereja, layanan kantor, tata cara persembahan, peneguhan pernikahan, panduan kedukaan) sudah tersedia sebagai **draf**; periksa isinya, terutama keterangan rekening dan kontak, sebelum diterbitkan.
+- **Hapus** bersifat permanen. Bila ragu, sembunyikan saja.
+- **Jangan menulis** data pribadi (nomor telepon perorangan, alamat warga, data keuangan perorangan, nama warga yang sakit atau berduka, data anak): siapa pun dapat membacanya. Pernikahan, atestasi, dan pokok doa sakit tidak masuk portal.
+- **Siaran dan lokasi:** bagian di atas daftar menyimpan tautan siaran ibadah (https, mis. kanal YouTube), alamat gereja, dan tautan Google Maps. Bila tautan siaran dikosongkan, tombol "Ikuti Siaran Ibadah" tidak tampil.
+- **Pelayan firman:** di **Kalender > Jadwal > Pekan**, buka panel "Pelayan firman pekan ini", isi nama pengkhotbah tiap kebaktian, lalu Simpan. Hanya yang berubah yang disimpan. Nama tampil di portal dalam sekitar satu menit.
+- **Siaran langsung:** di **Jadwal rutin**, centang "Disiarkan langsung" pada kebaktian yang disiarkan (saat ini Ibadah Pagi dan Ibadah Siang). Di produksi, templat yang sudah ada perlu dicentang sekali secara manual.
+
 ## Cara mengisi kalender dan jadwal (urutan kerja)
 Untuk admin, sekretariat, dan kepala kantor. Menu **Kalender** punya tiga tab: **Kalender** (penanda bertanggal), **Jadwal** (kegiatan berjam), dan **Ruangan**.
 

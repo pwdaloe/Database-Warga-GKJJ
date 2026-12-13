@@ -38,6 +38,7 @@ export function RutinForm({ judul, awal, urutan, ruangan, unit, simpan, batal }:
           </div>
         </div>
         <label className="flex min-h-[44px] items-center gap-2 text-sm"><input type="checkbox" checked={f.aktif} onChange={(e) => ubah('aktif', e.target.checked)} className="h-5 w-5" />Jadwal aktif (ikut dibuat saat menyusun kebaktian)</label>
+        <label className="flex min-h-[44px] items-center gap-2 text-sm"><input type="checkbox" checked={f.siaran} onChange={(e) => ubah('siaran', e.target.checked)} className="h-5 w-5" />Disiarkan langsung (live streaming); portal jemaat menandai kebaktian ini</label>
         <Pemberitahuan>Mengubah jadwal rutin hanya berlaku untuk kebaktian yang dibuat sesudahnya. Kebaktian yang sudah ada diubah satu per satu di tab Pekan.</Pemberitahuan>
         {galat && <Pemberitahuan nada="merah">{galat}</Pemberitahuan>}
         <div className="flex gap-2"><Tombol type="submit" sibuk={sibuk}>Simpan</Tombol><Tombol type="button" varian="hantu" onClick={batal}>Batal</Tombol></div>

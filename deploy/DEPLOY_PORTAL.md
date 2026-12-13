@@ -82,6 +82,25 @@ Hasil: portal 200 dengan `x-robots-tag: noindex`, ICS `text/calendar`, domain la
 - Batas laju endpoint publik 120/menit **per IP**; portal memanggil dari loopback sehingga seluruh pengunjung berbagi satu "IP". Aman karena hasil di-cache 60 detik di portal (hanya beberapa permintaan unik per menit). Bila kelak ada pencarian atau halaman detail dinamis, naikkan batasnya atau teruskan IP asli.
 - Pantau: `pm2 logs gkjj-portal --lines 50`, `free -m`, `pm2 monit` beberapa hari pertama.
 
+## Pembaruan v0.13.0 (info portal, pelayan firman, siaran)
+
+Tidak ada perubahan Nginx. Urutan (jadwal sepi, atas persetujuan):
+
+```bash
+cd /var/www/gkjj && sudo -u gkjj git pull origin main
+bash deploy/3-deploy-kegiatan.sh     # db push menambah tabel halaman_info + kolom pelayan dan siaran; seed mengisi 5 draf (tersembunyi)
+bash deploy/4-deploy-portal.sh       # npm ci memasang paket workspace baru packages/markdown-aman
+```
+
+Sesudahnya:
+```bash
+# tandai kebaktian yang disiarkan (atau centang di Jadwal rutin)
+sudo -u postgres psql -P pager=off gkjj_kegiatan -c "UPDATE jadwal_rutin SET siaran=true WHERE kode IN ('RUTIN-IBADAH-PAGI','RUTIN-IBADAH-SIANG');"
+curl -s http://127.0.0.1:4200/api/publik/info; echo      # halaman: [] sampai ada yang diterbitkan
+curl -sI http://127.0.0.1:3100/info | head -n 3
+```
+Lalu di aplikasi kegiatan: **Info Portal** > isi tautan siaran, alamat, dan Maps; periksa lima draf dan terbitkan yang siap.
+
 ## Pembaruan berikutnya
 
 `bash deploy/4-deploy-portal.sh` (kegiatan-api yang berubah: `bash deploy/3-deploy-kegiatan.sh` lebih dulu).

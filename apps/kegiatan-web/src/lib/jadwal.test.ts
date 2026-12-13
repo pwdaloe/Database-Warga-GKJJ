@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { awalPekan, formDariPelaksanaan, formPelaksanaanBaru, formRutinBaru, geserPekan, hariPekan, kePermintaanPelaksanaan, kePermintaanRutin, labelPekan, LUAR_GEREJA, tempatTeks } from './jadwal'
+import { awalPekan, formDariPelaksanaan, formPelaksanaanBaru, formRutinBaru, geserPekan, hariPekan, kebaktianUntukPelayan, kePermintaanPelaksanaan, kePermintaanRutin, labelPekan, LUAR_GEREJA, perubahanPelayan, tempatTeks } from './jadwal'
 import type { Pelaksanaan } from './tipe'
 
 describe('jadwal: pekan', () => {
@@ -20,7 +20,7 @@ describe('jadwal: pekan', () => {
   })
 })
 
-const pel: Pelaksanaan = { id: 1, jadwalRutinId: 3, tanggal: '2027-01-03', jamMulai: '06:30', jamSelesai: '08:00', nama: 'Ibadah Pagi', ruangan: { id: 1, nama: 'Ruang Ibadah' }, tempatLain: null, unit: null, status: 'TERKONFIRMASI', diubahManual: false, keterangan: null, visibilitas: 'PUBLIK' }
+const pel: Pelaksanaan = { id: 1, jadwalRutinId: 3, tanggal: '2027-01-03', jamMulai: '06:30', jamSelesai: '08:00', nama: 'Ibadah Pagi', ruangan: { id: 1, nama: 'Ruang Ibadah' }, tempatLain: null, unit: null, status: 'TERKONFIRMASI', diubahManual: false, keterangan: null, visibilitas: 'PUBLIK', pelayan: null, siaran: false }
 
 describe('jadwal: formulir kegiatan berjam', () => {
   const sah = { ...formPelaksanaanBaru('2027-01-10', '1'), nama: ' Rapat Majelis ', jamMulai: '19:00', jamSelesai: '21:00' }
@@ -61,5 +61,20 @@ describe('jadwal: visibilitas', () => {
     const f = { ...formDariPelaksanaan({ ...pel, visibilitas: 'INTERNAL' }) }
     const r = kePermintaanPelaksanaan(f)
     expect('body' in r && r.body.visibilitas).toBe('INTERNAL')
+  })
+})
+
+describe('jadwal: pelayan firman sepekan', () => {
+  const a = { ...pel, id: 1, pelayan: 'Pdt. A' }
+  const b = { ...pel, id: 2, jamMulai: '09:00', pelayan: null }
+  const batal = { ...pel, id: 3, status: 'DIBATALKAN' as const }
+  const manual = { ...pel, id: 4, jadwalRutinId: null }
+  it('hanya kebaktian rutin yang tidak dibatalkan, urut jam', () => {
+    expect(kebaktianUntukPelayan([b, manual, batal, a]).map((p) => p.id)).toEqual([1, 2])
+  })
+  it('hanya yang berubah yang dikirim; kosong menjadi null', () => {
+    expect(perubahanPelayan([a, b], { 1: ' Pdt. A ', 2: ' Pdt. B ' })).toEqual([{ id: 2, pelayan: 'Pdt. B' }])
+    expect(perubahanPelayan([a, b], { 1: '  ' })).toEqual([{ id: 1, pelayan: null }])
+    expect(perubahanPelayan([a, b], {})).toEqual([])
   })
 })

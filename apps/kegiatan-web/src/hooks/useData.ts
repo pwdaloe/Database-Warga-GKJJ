@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import type { HalamanInfo, PengaturanPortal } from '@/lib/info'
 import type { Dashboard, Dukungan, HasilBuatJadwal, InfoVersi, JadwalRutin, Master, Pelaksanaan, PenandaKalender, ProgramDetail, ProgramRingkas, ReferensiKalender, Ruangan, TemaBulanKalender } from '@/lib/tipe'
 
 export function useMaster(tahunId?: number) {
@@ -159,6 +160,14 @@ export function useSimpanPelaksanaan() {
   })
 }
 
+export function useSimpanPelayan() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (isi: Array<{ id: number; pelayan: string | null }>) => (await api.put('/jadwal/pelayan', { isi })).data.data as { diubah: number },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['jadwal'] }),
+  })
+}
+
 export function useHapusPelaksanaan() {
   const qc = useQueryClient()
   return useMutation({
@@ -180,5 +189,37 @@ export function useBuatJadwal() {
   return useMutation({
     mutationFn: async (rentang: { dari: string; sampai: string }) => (await api.post('/jadwal/buat', rentang)).data.data as HasilBuatJadwal,
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['jadwal'] }),
+  })
+}
+
+export function useHalamanInfo() {
+  return useQuery({ queryKey: ['info'], queryFn: async () => (await api.get('/info')).data.data as HalamanInfo[] })
+}
+
+export function useSimpanHalaman() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, body }: { id?: number; body: unknown }) => (await (id ? api.put(`/info/${id}`, body) : api.post('/info', body))).data.data as HalamanInfo,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['info'] }),
+  })
+}
+
+export function useHapusHalaman() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: number) => void (await api.delete(`/info/${id}`)),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['info'] }),
+  })
+}
+
+export function usePengaturanPortal() {
+  return useQuery({ queryKey: ['portal'], queryFn: async () => (await api.get('/info/pengaturan')).data.data as PengaturanPortal })
+}
+
+export function useSimpanPortal() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: PengaturanPortal) => (await api.put('/info/pengaturan', body)).data.data as PengaturanPortal,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['portal'] }),
   })
 }

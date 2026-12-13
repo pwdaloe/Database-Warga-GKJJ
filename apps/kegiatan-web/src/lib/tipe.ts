@@ -285,6 +285,9 @@ export interface Pelaksanaan {
   diubahManual: boolean
   keterangan: string | null
   visibilitas: Visibilitas
+  pelayan: string | null
+  /** Disiarkan langsung (diturunkan dari jadwal rutin) */
+  siaran: boolean
 }
 export interface JadwalRutin {
   id: number
@@ -301,5 +304,6 @@ export interface JadwalRutin {
   berlakuSampai: string | null
   urutan: number
   aktif: boolean
+  siaran: boolean
 }
 export interface HasilBuatJadwal { dibuat: number; sudahAda: number; dilewati: Array<{ tanggal: string; nama: string; alasan: string }> }

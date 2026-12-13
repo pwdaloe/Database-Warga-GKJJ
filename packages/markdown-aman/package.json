@@ -1,0 +1,20 @@
+{
+  "name": "@gkjj/markdown-aman",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Penampil Markdown terbatas dan aman (tanpa HTML mentah) untuk halaman info portal jemaat dan pratinjau di aplikasi pengurus.",
+  "main": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "scripts": {
+    "test": "vitest run",
+    "type-check": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.9"
+  }
+}

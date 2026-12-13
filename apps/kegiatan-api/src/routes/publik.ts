@@ -8,6 +8,8 @@ import { ok } from '../utils/response.js'
 import { bulanDalamRentang, keDate, keIso, selisihHari, tanggalValid } from '../domain/kalender.js'
 import { menitKeJam } from '../domain/jadwal.js'
 import { buatIcs, pilihTanggalIbadahBerikut, sekarangWib, type AcaraIcs } from '../domain/publik.js'
+import { SLUG_POLA } from '../domain/info.js'
+import { ambilPortal } from '../services/portal.service.js'
 
 /**
  * Endpoint PUBLIK baca-saja untuk portal jemaat (my.gkjjakarta.org). Tanpa token.
@@ -33,12 +35,12 @@ function periksaRentang(dari: string, sampai: string): void {
 }
 
 const PUBLIK = 'PUBLIK' as const
-const sertaJadwal = { ruangan: { select: { nama: true } }, unit: { select: { nama: true, singkatan: true } }, jadwalRutin: { select: { jenis: true } } } as const
+const sertaJadwal = { ruangan: { select: { nama: true } }, unit: { select: { nama: true, singkatan: true } }, jadwalRutin: { select: { jenis: true, siaran: true } } } as const
 const sertaPenanda = { kategori: { select: { kode: true, label: true } }, warna: { select: { kode: true, label: true, hex: true } } } as const
 
 interface JadwalDb {
-  id: number; tanggal: Date; mulaiMenit: number; selesaiMenit: number; nama: string; tempatLain: string | null; status: string
-  ruangan: { nama: string } | null; unit: { nama: string; singkatan: string | null } | null; jadwalRutin: { jenis: string } | null
+  id: number; tanggal: Date; mulaiMenit: number; selesaiMenit: number; nama: string; tempatLain: string | null; status: string; pelayan: string | null
+  ruangan: { nama: string } | null; unit: { nama: string; singkatan: string | null } | null; jadwalRutin: { jenis: string; siaran: boolean } | null
 }
 interface PenandaDb {
   id: number; tanggalMulai: Date; tanggalSelesai: Date; nama: string; statusTanggal: string
@@ -55,6 +57,8 @@ const jsonJadwal = (p: JadwalDb) => ({
   tempat: p.ruangan?.nama ?? p.tempatLain ?? null,
   unit: p.unit ? { nama: p.unit.nama, singkatan: p.unit.singkatan } : null,
   jenis: p.jadwalRutin?.jenis ?? 'KEGIATAN',
+  pelayan: p.pelayan,
+  siaran: p.jadwalRutin?.siaran ?? false,
   status: p.status === 'DIBATALKAN' ? 'DIBATALKAN' : p.status === 'TENTATIF' ? 'TENTATIF' : 'TERKONFIRMASI',
 })
 
@@ -167,4 +171,28 @@ publikRouter.get('/kalender.ics', async (req, res) => {
     })),
   ]
   res.set('Content-Type', 'text/calendar; charset=utf-8').set('Content-Disposition', 'inline; filename="gkj-jakarta.ics"').send(buatIcs('GKJ Jakarta', acara))
+})
+
+// ── Informasi portal: tautan siaran, alamat, Maps, dan halaman info ──
+
+// Hanya halaman berstatus terbit. Isi (Markdown) hanya keluar lewat /halaman/:slug; daftar ini hanya judul dan alamat halaman.
+publikRouter.get('/info', async (_req, res) => {
+  const [portal, halaman] = await Promise.all([
+    ambilPortal(),
+    prisma.halamanInfo.findMany({ where: { terbit: true }, select: { slug: true, judul: true }, orderBy: [{ urutan: 'asc' }, { id: 'asc' }], take: 50 }),
+  ])
+  ok(res, {
+    siaranUrl: portal.siaranUrl,
+    alamat: portal.alamat,
+    mapsUrl: portal.mapsUrl,
+    halaman: halaman.map((h: { slug: string; judul: string }) => ({ slug: h.slug, judul: h.judul })),
+  })
+})
+
+publikRouter.get('/halaman/:slug', async (req, res) => {
+  const slug = String(req.params['slug'])
+  if (!SLUG_POLA.test(slug) || slug.length > 60) throw new AppError(404, 'Halaman tidak ditemukan')
+  const h = await prisma.halamanInfo.findFirst({ where: { slug, terbit: true }, select: { slug: true, judul: true, isi: true, updatedAt: true } })
+  if (!h) throw new AppError(404, 'Halaman tidak ditemukan')
+  ok(res, { slug: h.slug, judul: h.judul, isi: h.isi, diubah: keIso(h.updatedAt) })
 })

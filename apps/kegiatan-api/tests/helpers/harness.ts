@@ -83,6 +83,7 @@ export function buatPrisma() {
     indikator: m('deleteMany'),
     rabItem: m('deleteMany'),
     sumberDana: m('deleteMany'),
+    halamanInfo: m('findMany', 'findFirst', 'findUnique', 'create', 'update', 'delete', 'count', 'createMany'),
     logAudit: m('create'),
     $transaction: vi.fn(),
     $executeRaw: vi.fn(),

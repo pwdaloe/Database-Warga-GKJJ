@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { kelompokkanPerHari, penandaPadaTanggal, saringanValid } from './agenda'
 import type { Acara, Penanda } from './tipe'
 
-const a = (o: Partial<Acara>): Acara => ({ id: 1, tanggal: '2027-02-14', jamMulai: '09:00', jamSelesai: '10:30', nama: 'Ibadah Siang', tempat: 'Ruang Ibadah', unit: null, jenis: 'IBADAH_UMUM', status: 'TERKONFIRMASI', ...o })
+const a = (o: Partial<Acara>): Acara => ({ id: 1, tanggal: '2027-02-14', jamMulai: '09:00', jamSelesai: '10:30', nama: 'Ibadah Siang', tempat: 'Ruang Ibadah', unit: null, jenis: 'IBADAH_UMUM', status: 'TERKONFIRMASI', pelayan: null, siaran: false, ...o })
 const p = (o: Partial<Penanda>): Penanda => ({ id: 1, mulai: '2027-02-14', selesai: '2027-02-14', nama: 'Minggu Prapaskah I', tentatif: false, kategori: { kode: 'gerejawi', label: 'Tahun Gerejawi' }, warna: null, ...o })
 
 describe('kelompokkanPerHari', () => {
