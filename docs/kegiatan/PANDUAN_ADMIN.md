@@ -102,6 +102,16 @@ Untuk admin, sekretariat, dan kepala kantor. Menu **Kalender** punya tiga tab: *
 - Password baru ditolak bila memuat username atau berupa kata umum; minimal 10 karakter.
 - Akun Admin/Sekretariat hanya dapat dikelola oleh Admin.
 
+## Unduh Excel (menu **Kegiatan**, v0.14.0)
+Tombol **Unduh Excel** di samping "Kegiatan baru" mengunduh seluruh kegiatan tahun anggaran aktif untuk dianalisa. Filter unit dan status di daftar ikut diterapkan; kosongkan filter untuk mengunduh semuanya. Draft ikut diunduh, bedakan lewat kolom **Status**.
+
+Berkas `kegiatan-<tahun>-<tanggal>.xlsx` berisi lima sheet, masing-masing datar (satu jenis baris, tanpa sel gabungan) sehingga dapat langsung dibuat pivot:
+- **Kegiatan**: satu baris per kegiatan (bidang, unit, status, narasi, acuan visi-misi, total anggaran, pecahan sumber dana).
+- **RAB**, **Jadwal**, **Indikator**: satu baris per butir, diawali nomor, bidang, unit, dan judul kegiatan sehingga dapat digabung dengan sheet Kegiatan.
+- **Ringkasan unit**: pagu, dana Gereja diminta, dan sisa pagu per unit. Angkanya hanya menghitung kegiatan **Diajukan** (sama dengan Dashboard), sedangkan sheet lain memuat draft juga.
+
+Cakupan mengikuti hak akses daftar kegiatan: pengurus UPK hanya unitnya (dapat dipakai sebagai cadangan), ketua bidang hanya bidangnya, peran lain semua unit. Setiap unduhan tercatat di log audit (aksi EKSPOR). Berkas yang sudah diunduh tidak lagi dilindungi aplikasi; simpan dan bagikan seperlunya. Nomor WhatsApp PIC sengaja tidak disertakan.
+
 ## Data contoh
 Data berlabel *Contoh* (akun dan program) dapat dibuang di server: `npm run db:buang-contoh --workspace=apps/kegiatan-api` (menampilkan jumlah), lalu tambahkan `-- --ya` untuk menghapus. Posisi BPH tetap ada; ganti nama contohnya di menu Pengurus.
 

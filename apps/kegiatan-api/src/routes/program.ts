@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { pelaku } from '../middleware/auth.js'
 import { AppError } from '../middleware/errorHandler.js'
 import * as svc from '../services/program.service.js'
+import { eksporProgram } from '../services/ekspor.service.js'
 import { created, ok } from '../utils/response.js'
 
 export const programRouter = Router()
@@ -20,6 +21,18 @@ programRouter.get('/', async (req, res) => {
     .object({ tahunId: idOpsional, unitId: idOpsional, status: z.enum(['DRAFT', 'DIAJUKAN']).optional() })
     .parse(req.query)
   ok(res, await svc.daftarProgram(pelaku(req), f))
+})
+
+// Didaftarkan SEBELUM '/:id' agar "ekspor" tidak dibaca sebagai ID.
+programRouter.get('/ekspor', async (req, res) => {
+  const f = z
+    .object({ tahunId: idOpsional, unitId: idOpsional, status: z.enum(['DRAFT', 'DIAJUKAN']).optional() })
+    .parse(req.query)
+  const { berkas, nama } = await eksporProgram(pelaku(req), f, ip(req))
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+  res.setHeader('Content-Disposition', `attachment; filename="${nama}"`)
+  res.setHeader('Cache-Control', 'no-store')
+  res.end(berkas)
 })
 
 programRouter.get('/:id', async (req, res) => {

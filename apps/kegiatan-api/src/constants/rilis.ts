@@ -15,6 +15,16 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.14.0',
+    tanggal: '2026-12-15',
+    judul: 'Unduh seluruh kegiatan ke Excel',
+    perubahan: [
+      { jenis: 'BARU', teks: 'Tombol "Unduh Excel" di menu Kegiatan, di samping "Kegiatan baru". Berkas berisi lima sheet datar siap di-pivot untuk analisa: Kegiatan, RAB, Jadwal, Indikator, dan Ringkasan unit (pagu dan dana Gereja per unit).' },
+      { jenis: 'BARU', teks: 'Kegiatan berstatus Draft ikut diunduh (ada kolom Status untuk menyaring). Filter unit dan status di daftar ikut diterapkan. Data contoh ditandai di kolom "Data contoh".' },
+      { jenis: 'PEMBARUAN', teks: 'Cakupan unduhan sama dengan daftar kegiatan: pengurus UPK hanya unitnya sendiri (cocok sebagai cadangan), ketua bidang hanya bidangnya, peran lain seluruh unit. Setiap unduhan tercatat di log audit.' },
+    ],
+  },
+  {
     versi: '0.13.2',
     tanggal: '2026-12-15',
     judul: 'Perbaikan galat saat membuka aplikasi dari perangkat baru',

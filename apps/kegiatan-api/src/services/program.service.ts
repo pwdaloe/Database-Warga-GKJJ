@@ -139,17 +139,22 @@ export interface FilterProgram {
   status?: 'DRAFT' | 'DIAJUKAN' | undefined
 }
 
-export async function daftarProgram(user: PenggunaLogin, f: FilterProgram) {
-  const cak = cakupanDari(user)
-  if (cak.jenis === 'kosong') return []
-
-  const where: Prisma.ProgramKerjaWhereInput = {
+/** Penyaring daftar menurut cakupan pengguna; dipakai bersama oleh daftar dan ekspor agar aturan akses tidak bercabang. */
+export function whereProgram(cak: Exclude<ReturnType<typeof cakupanDari>, { jenis: 'kosong' }>, f: FilterProgram): Prisma.ProgramKerjaWhereInput {
+  return {
     ...(f.tahunId ? { tahunId: f.tahunId } : {}),
     ...(f.unitId ? { unitId: f.unitId } : {}),
     ...(f.status ? { status: f.status } : {}),
     ...(cak.jenis === 'unit' ? { unitId: cak.unitId } : {}),
     ...(cak.jenis === 'bidang' ? { unit: { bidangId: cak.bidangId } } : {}),
   }
+}
+
+export async function daftarProgram(user: PenggunaLogin, f: FilterProgram) {
+  const cak = cakupanDari(user)
+  if (cak.jenis === 'kosong') return []
+
+  const where = whereProgram(cak, f)
   // Pengurus yang meminta unit lain: penyaring unit ikut dipaksa ke unitnya sendiri (hasil kosong, bukan bocor).
   if (cak.jenis === 'unit' && f.unitId && f.unitId !== cak.unitId) return []
 

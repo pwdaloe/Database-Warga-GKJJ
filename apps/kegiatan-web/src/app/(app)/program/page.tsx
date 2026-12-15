@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { pesanGalat } from '@/lib/api'
+import { unduhEksporProgram } from '@/lib/unduh'
+import { Download, Plus } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useMaster, useProgramList } from '@/hooks/useData'
 import { formatRupiah } from '@/lib/format'
@@ -14,6 +16,8 @@ export default function DaftarProgram() {
   const master = useMaster()
   const [unitId, setUnitId] = useState<number | undefined>()
   const [status, setStatus] = useState<string>('')
+  const [mengunduh, setMengunduh] = useState(false)
+  const [galatUnduh, setGalatUnduh] = useState<string | null>(null)
   const daftar = useProgramList({ ...(master.data ? { tahunId: master.data.tahun.id } : {}), ...(unitId ? { unitId } : {}), ...(status ? { status } : {}) })
 
   if (master.isLoading || !user) return <Memuat />
@@ -27,6 +31,18 @@ export default function DaftarProgram() {
     (adalah('KOORDINATOR_BIDANG') && tahap === 'PRA_MUKER')
   )
   const lihatBanyakUnit = !adalah('PENGURUS_UPK')
+  // Cakupan data ditentukan server (sama dengan daftar ini); filter unit dan status yang sedang aktif ikut diteruskan.
+  const unduh = async () => {
+    setMengunduh(true)
+    setGalatUnduh(null)
+    try {
+      await unduhEksporProgram({ tahunId: m.tahun.id, unitId, status })
+    } catch (e) {
+      setGalatUnduh(pesanGalat(e, 'Gagal mengunduh berkas Excel.'))
+    } finally {
+      setMengunduh(false)
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -37,12 +53,19 @@ export default function DaftarProgram() {
           <h1 className="text-lg font-bold text-marine-900 sm:text-xl">{adalah('PENGURUS_UPK') ? 'Kegiatan saya' : 'Kegiatan'}</h1>
           <p className="text-sm text-gray-500">{m.tahun.nama}</p>
         </div>
-        {bisaBuat && (
-          <Link href="/program/baru">
-            <Tombol><Plus size={18} /> Kegiatan baru</Tombol>
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Tombol varian="sekunder" sibuk={mengunduh} onClick={unduh} title="Unduh seluruh kegiatan (sesuai filter) sebagai berkas Excel">
+            {!mengunduh && <Download size={18} />} Unduh Excel
+          </Tombol>
+          {bisaBuat && (
+            <Link href="/program/baru">
+              <Tombol><Plus size={18} /> Kegiatan baru</Tombol>
+            </Link>
+          )}
+        </div>
       </div>
+
+      {galatUnduh && <Pemberitahuan nada="merah">{galatUnduh}</Pemberitahuan>}
 
       {lihatBanyakUnit && (
         <div className="grid grid-cols-2 gap-3 sm:max-w-md">

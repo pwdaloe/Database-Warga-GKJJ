@@ -23,6 +23,7 @@ Kegiatan berisi beberapa kegiatan, indikator, dan rincian biaya. Jangan membuat 
 
 ## Setelah diajukan
 - Program **terkunci**. Untuk mengubahnya, tekan **Tarik kembali ke draft** (selama pengajuan masih dibuka), ubah, lalu ajukan lagi.
+- **Unduh Excel** (menu Kegiatan, di samping Kegiatan baru) menyimpan seluruh kegiatan unit Anda, termasuk draft, ke berkas Excel. Berguna sebagai cadangan pribadi.
 - **Ringkasan** menampilkan versi satu halaman yang bisa dicetak atau disimpan sebagai PDF.
 - Setelah pengajuan **ditutup**, program tidak dapat diubah; hubungi sekretariat bila ada perbaikan mendesak.
 
