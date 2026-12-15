@@ -15,6 +15,14 @@ export interface Rilis {
 
 export const RILIS: readonly Rilis[] = [
   {
+    versi: '0.13.2',
+    tanggal: '2026-12-15',
+    judul: 'Perbaikan galat saat membuka aplikasi dari perangkat baru',
+    perubahan: [
+      { jenis: 'PERBAIKAN', teks: 'Membuka aplikasi dari perangkat atau browser yang belum pernah memakainya (mis. lewat paket data) bisa menampilkan "Application error: a client-side exception". Halaman awal kini selalu dibuat segar, dan proses deploy membersihkan sisa cache halaman lama.' },
+    ],
+  },
+  {
     versi: '0.13.1',
     tanggal: '2026-12-13',
     judul: 'Entri baru tertutup secara bawaan',

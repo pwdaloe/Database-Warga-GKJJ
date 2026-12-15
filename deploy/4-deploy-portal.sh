@@ -52,6 +52,10 @@ sudo -u "$APP_USER" npm install --legacy-peer-deps
 sudo -u "$APP_USER" git checkout -- package-lock.json
 
 # ── 3. Build (berurutan, satu proses; bukan bersamaan dengan build lain) ──
+# Cache halaman Next.js (.next/server/route-cache) ditulis saat runtime oleh proses PM2 (root) dan tidak ikut terganti oleh build.
+# Sisa cache lama membuat HTML basi (merujuk chunk JS yang sudah tidak ada) tetap disajikan -> "Application error" di browser
+# yang belum punya chunk lama di cache-nya. Hapus selalu sebelum build (skrip ini berjalan sebagai root).
+rm -rf "$WEB_DIR/.next/server/route-cache"
 [ -e "$WEB_DIR/.next" ] && chown -R "$APP_USER:$APP_USER" "$WEB_DIR/.next"
 info "Build portal (Next.js)..."
 cd "$WEB_DIR"

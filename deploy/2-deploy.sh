@@ -176,6 +176,11 @@ for d in "$APP_DIR/apps/web/.next" "$APP_DIR/apps/api/dist"; do
   [ -e "$d" ] && chown -R "$APP_USER:$APP_USER" "$d"
 done
 
+# Cache halaman Next.js (.next/server/route-cache) ditulis saat runtime oleh proses PM2 (root) dan tidak ikut terganti oleh build.
+# Sisa cache lama membuat HTML basi (merujuk chunk JS yang sudah tidak ada) tetap disajikan -> "Application error" di browser
+# yang belum punya chunk lama di cache-nya. Hapus selalu sebelum build (skrip ini berjalan sebagai root).
+rm -rf "$APP_DIR/apps/web/.next/server/route-cache"
+
 # ── 6. Build API ──────────────────────────────────────────────
 info "Build API (TypeScript → JavaScript)..."
 cd "$APP_DIR/apps/api"

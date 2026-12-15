@@ -1,16 +1,9 @@
-'use client'
+import { BerandaRedirect } from '@/components/BerandaRedirect'
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { useAuth } from '@/hooks/useAuth'
-import { Memuat } from '@/components/ui'
+// Halaman pengalih ke /login atau /program: jangan diprerender statis. Sajian statis pernah membuat HTML lama
+// (merujuk layout lama yang sudah tidak ada) tetap disajikan setelah deploy → "Application error" di browser baru.
+export const dynamic = 'force-dynamic'
 
 export default function Beranda() {
-  const { user, loading } = useAuth()
-  const router = useRouter()
-  useEffect(() => {
-    if (loading) return
-    router.replace(user ? (user.wajibGantiPassword ? '/ganti-password' : '/program') : '/login')
-  }, [user, loading, router])
-  return <Memuat />
+  return <BerandaRedirect />
 }

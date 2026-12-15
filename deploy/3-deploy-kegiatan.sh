@@ -76,6 +76,10 @@ info "Seed master kegiatan..."
 sudo -u "$APP_USER" npx tsx prisma/seed.ts
 
 # ── 6. Build ──────────────────────────────────────────────────
+# Cache halaman Next.js (.next/server/route-cache) ditulis saat runtime oleh proses PM2 (root) dan tidak ikut terganti oleh build.
+# Sisa cache lama membuat HTML basi (merujuk chunk JS yang sudah tidak ada) tetap disajikan -> "Application error" di browser
+# yang belum punya chunk lama di cache-nya. Hapus selalu sebelum build (skrip ini berjalan sebagai root).
+rm -rf "$WEB_DIR/.next/server/route-cache"
 info "Build API..."
 for d in "$API_DIR/dist" "$WEB_DIR/.next"; do [ -e "$d" ] && chown -R "$APP_USER:$APP_USER" "$d"; done
 sudo -u "$APP_USER" npm run build
